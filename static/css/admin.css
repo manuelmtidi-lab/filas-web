@@ -12,14 +12,14 @@ html[data-theme="light"] {
   --primary: #111111;
   --primary-fg: #ffffff;
   --secondary: #111111;
-  --accent: #76b900;
+  --accent: #fdf51b;
   --body-fg: #14170f;
   --body-bg: #dfe2d6;
   --body-quiet-color: #474c3d;
   --body-medium-color: #333333;
   --body-loud-color: #000000;
   --header-color: #f5f5f5;
-  --header-branding-color: #76b900;
+  --header-branding-color: #fdf51b;
   --header-bg: #111111;
   --header-link-color: #f5f5f5;
   --breadcrumbs-fg: #a1a1a1;
@@ -57,22 +57,22 @@ html[data-theme="dark"] {
   --primary: #1a1a1a;
   --primary-fg: #f5f5f5;
   --secondary: #111111;
-  --accent: #76b900;
+  --accent: #fdf51b;
   --body-fg: #f5f5f5;
   --body-bg: #050505;
   --body-quiet-color: #a1a1a1;
   --body-medium-color: #d4d4d4;
   --body-loud-color: #ffffff;
   --header-color: #f5f5f5;
-  --header-branding-color: #76b900;
+  --header-branding-color: #fdf51b;
   --header-bg: #111111;
   --header-link-color: #f5f5f5;
   --breadcrumbs-fg: #a1a1a1;
   --breadcrumbs-link-fg: #f5f5f5;
   --breadcrumbs-bg: #1a1a1a;
-  --link-fg: #76b900;
+  --link-fg: #fdf51b;
   --link-hover-color: #9be000;
-  --link-selected-fg: #76b900;
+  --link-selected-fg: #fdf51b;
   --hairline-color: #262626;
   --border-color: #262626;
   --error-fg: #ff5c4d;
@@ -85,9 +85,9 @@ html[data-theme="dark"] {
   --selected-bg: #1c2a0c;
   --selected-row: #16200a;
   --button-fg: #000000;
-  --button-bg: #76b900;
+  --button-bg: #fdf51b;
   --button-hover-bg: #8ad100;
-  --default-button-bg: #76b900;
+  --default-button-bg: #fdf51b;
   --default-button-hover-bg: #8ad100;
   --close-button-bg: #333333;
   --close-button-hover-bg: #4a4a4a;
@@ -103,22 +103,22 @@ html[data-theme="dark"] {
     --primary: #1a1a1a;
     --primary-fg: #f5f5f5;
     --secondary: #111111;
-    --accent: #76b900;
+    --accent: #fdf51b;
     --body-fg: #f5f5f5;
     --body-bg: #050505;
     --body-quiet-color: #a1a1a1;
     --body-medium-color: #d4d4d4;
     --body-loud-color: #ffffff;
     --header-color: #f5f5f5;
-    --header-branding-color: #76b900;
+    --header-branding-color: #fdf51b;
     --header-bg: #111111;
     --header-link-color: #f5f5f5;
     --breadcrumbs-fg: #a1a1a1;
     --breadcrumbs-link-fg: #f5f5f5;
     --breadcrumbs-bg: #1a1a1a;
-    --link-fg: #76b900;
+    --link-fg: #fdf51b;
     --link-hover-color: #9be000;
-    --link-selected-fg: #76b900;
+    --link-selected-fg: #fdf51b;
     --hairline-color: #262626;
     --border-color: #262626;
     --error-fg: #ff5c4d;
@@ -131,9 +131,9 @@ html[data-theme="dark"] {
     --selected-bg: #1c2a0c;
     --selected-row: #16200a;
     --button-fg: #000000;
-    --button-bg: #76b900;
+    --button-bg: #fdf51b;
     --button-hover-bg: #8ad100;
-    --default-button-bg: #76b900;
+    --default-button-bg: #fdf51b;
     --default-button-hover-bg: #8ad100;
     --close-button-bg: #333333;
     --close-button-hover-bg: #4a4a4a;
@@ -180,8 +180,8 @@ body::before {
 
 /* Título com o logótipo */
 .admin-marca { display: inline-flex; align-items: center; gap: 0.625rem; }
-#header .logo-marca { --c-accent: #76b900; --c-line: #333333; flex: none; }
-#header { border-bottom: 1px solid var(--hairline-color); box-shadow: 0 1px 0 color-mix(in oklab, #76b900 35%, transparent); }
+#header .logo-marca { --c-accent: #fdf51b; --c-line: #333333; flex: none; }
+#header { border-bottom: 1px solid var(--hairline-color); box-shadow: 0 1px 0 color-mix(in oklab, #fdf51b 35%, transparent); }
 
 /* Blocos como cartões do painel: borda fina e quadrado verde no canto */
 #content .module {

@@ -57,6 +57,9 @@
           {% include "components/icon.html" with nome="grafico" classe="size-[18px]" %} Supervisor
         </a>
         {% endif %}
+        <a href="{% url 'prioridades' %}" class="nav-item" {% if rota == 'prioridades' %}aria-current="page"{% endif %}>
+          {% include "components/icon.html" with nome="alerta" classe="size-[18px]" %} Prioridades
+        </a>
         {# nav-filas: novas páginas entram aqui #}
         {% endwith %}
         {% if user.is_staff %}

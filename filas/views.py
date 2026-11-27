@@ -308,7 +308,7 @@ from django.contrib.auth import login
 from django.core.exceptions import PermissionDenied
 
 from . import utentes
-from .models import PerfilUtente, SenhaRemota
+from .models import PedidoPrioridade, PerfilUtente, SenhaRemota
 from .perfis import perfil as perfil_de
 
 
@@ -357,6 +357,9 @@ def utente_area(request):
         "restantes": max(utentes.MAX_POR_DIA - len(remotas), 0),
         "abertura": utentes.ABERTURA,
         "fecho": utentes.FECHO,
+        "vigente": utentes.prioridade_vigente(utente),
+        "pendente": utente.pedidos_prioridade.filter(estado=PedidoPrioridade.Estado.PENDENTE).first(),
+        "categorias": PedidoPrioridade._meta.get_field("categoria").choices,
     }
     return render(request, "utente_area.html", contexto)
 
@@ -370,8 +373,46 @@ def utente_pedir(request):
     except (ValueError, Servico.DoesNotExist):
         raise Http404("Serviço inválido.")
     try:
-        senha = utentes.emitir_para_utente(utente, servico)
+        senha = utentes.emitir_para_utente(utente, servico, prioritaria=request.POST.get("prioritaria") == "1")
     except utentes.ErroUtente as erro:
         messages.error(request, str(erro))
         return redirect("utente")
     return redirect("senha", pk=senha.pk)
+
+
+# ---------- Prioridade: pedido do utente e validação pelo funcionário ----------
+@login_required
+@require_POST
+def utente_prioridade(request):
+    utente = _utente(request)
+    try:
+        utentes.pedir_prioridade(utente, request.POST.get("categoria", ""))
+        messages.success(request, "Pedido enviado. Apresente o documento num balcão para ser validado.")
+    except utentes.ErroUtente as erro:
+        messages.error(request, str(erro))
+    return redirect("utente")
+
+
+@exigir(*ATENDER)
+def prioridades(request):
+    pendentes = PedidoPrioridade.objects.filter(estado=PedidoPrioridade.Estado.PENDENTE).select_related("utente")
+    recentes = (
+        PedidoPrioridade.objects.exclude(estado=PedidoPrioridade.Estado.PENDENTE)
+        .select_related("utente", "validado_por")
+        .order_by("-decidido_em")[:10]
+    )
+    return render(request, "prioridades.html", {"pendentes": pendentes, "recentes": recentes})
+
+
+@exigir(*ATENDER)
+@require_POST
+def prioridade_decidir(request, pk, accao):
+    pedido = get_object_or_404(PedidoPrioridade, pk=pk)
+    if accao not in ("validar", "recusar"):
+        raise Http404("Acção inválida.")
+    try:
+        utentes.decidir_pedido(pedido, request.user, accao == "validar")
+        messages.success(request, "Pedido validado." if accao == "validar" else "Pedido recusado.")
+    except utentes.ErroUtente as erro:
+        messages.error(request, str(erro))
+    return redirect("prioridades")

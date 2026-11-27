@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Prioridades{% endblock %}
+
+{% block content %}
+<header class="animar-entrada">
+  <p class="rotulo">Atendimento</p>
+  <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Pedidos de prioridade</h1>
+  <p class="mt-1 text-muted">Confira o documento do utente no balcão e valide ou recuse. O documento não é guardado no sistema.</p>
+</header>
+
+<section class="cartao mt-8 p-5">
+  <h2 class="rotulo">Pendentes ({{ pendentes|length }})</h2>
+  {% if pendentes %}
+  <ul class="mt-3 divide-y divide-line">
+    {% for p in pendentes %}
+    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div class="leading-tight">
+        <p class="text-lg font-bold">{{ p.utente.nome }}</p>
+        <p class="text-sm text-muted">{{ p.get_categoria_display }} · pedido às {{ p.pedido_em|date:"H:i" }} de {{ p.pedido_em|date:"d/m/Y" }}</p>
+      </div>
+      <div class="flex gap-2">
+        <form method="post" action="{% url 'prioridade_decidir' p.pk 'validar' %}">{% csrf_token %}<button class="btn btn-primario">Validar</button></form>
+        <form method="post" action="{% url 'prioridade_decidir' p.pk 'recusar' %}">{% csrf_token %}<button class="btn">Recusar</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-3 text-muted">Sem pedidos pendentes.</p>
+  {% endif %}
+</section>
+
+<section class="cartao mt-4 p-5">
+  <h2 class="rotulo">Decididos recentemente</h2>
+  {% if recentes %}
+  <ul class="mt-3 divide-y divide-line">
+    {% for p in recentes %}
+    <li class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+      <span class="font-bold">{{ p.utente.nome }}</span>
+      <span class="text-muted">{{ p.get_categoria_display }}</span>
+      <span class="tag" {% if p.estado == "validado" %}data-tom="ok"{% endif %}>{{ p.get_estado_display }}{% if p.valido_ate %} · até {{ p.valido_ate|date:"d/m/Y" }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-3 text-muted">Ainda sem decisões.</p>
+  {% endif %}
+</section>
+{% endblock %}

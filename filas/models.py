@@ -182,3 +182,37 @@ class SenhaRemota(models.Model):
     class Meta:
         verbose_name = "senha de utente"
         verbose_name_plural = "senhas de utentes"
+
+
+class PedidoPrioridade(models.Model):
+    """Pedido de prioridade de um utente, validado por um funcionário no balcão. Não guarda documentos."""
+
+    class Estado(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        VALIDADO = "validado", "Validado"
+        RECUSADO = "recusado", "Recusado"
+
+    utente = models.ForeignKey(PerfilUtente, on_delete=models.CASCADE, related_name="pedidos_prioridade")
+    categoria = models.CharField(
+        max_length=20,
+        choices=[(v, n) for v, n in Senha.Prioridade.choices if v != Senha.Prioridade.NORMAL],
+    )
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDENTE)
+    pedido_em = models.DateTimeField(auto_now_add=True)
+    validado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    decidido_em = models.DateTimeField(null=True, blank=True)
+    valido_ate = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-pedido_em"]
+        verbose_name = "pedido de prioridade"
+        verbose_name_plural = "pedidos de prioridade"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["utente"],
+                condition=models.Q(estado="pendente"),
+                name="um_pedido_pendente_por_utente",
+            )
+        ]

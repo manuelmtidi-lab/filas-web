@@ -31,16 +31,16 @@
     var s = document.createElement("style");
     s.textContent =
       ".instalar{position:fixed;z-index:60;left:.75rem;right:.75rem;bottom:calc(env(safe-area-inset-bottom,0px) + 4.75rem);max-width:26rem;margin-inline:auto;" +
-      "padding:1rem;background:var(--c-surface,#141414);color:var(--c-ink,#f5f5f5);border:1px solid var(--c-line,#2a2a2a);border-left:3px solid var(--c-accent,#76b900);border-radius:2px;" +
+      "padding:1rem;background:var(--c-surface,#141414);color:var(--c-ink,#f5f5f5);border:1px solid var(--c-line,#2a2a2a);border-left:3px solid var(--c-accent,#fdf51b);border-radius:2px;" +
       "box-shadow:0 12px 32px -12px rgba(0,0,0,.6);font:14px/1.45 inherit;animation:instalar-entra 320ms cubic-bezier(.2,.7,.2,1) both}" +
       "@media(min-width:768px){.instalar{left:auto;right:1.25rem;bottom:1.25rem;margin:0;width:22rem}}" +
       ".instalar h2{margin:0 0 .25rem;font-size:.9375rem;font-weight:700}" +
       ".instalar p{margin:0;color:var(--c-muted,#a3a3a3);font-size:.8125rem}" +
       ".instalar-acoes{display:flex;gap:.5rem;margin-top:.75rem}" +
       ".instalar button{height:2.25rem;padding:0 .9rem;font:inherit;font-size:.8125rem;font-weight:700;border-radius:2px;cursor:pointer}" +
-      ".instalar .i-sim{background:var(--c-accent,#76b900);color:var(--c-accent-ink,#0a0a0a);border:0}" +
+      ".instalar .i-sim{background:var(--c-accent,#fdf51b);color:var(--c-accent-ink,#0a0a0a);border:0}" +
       ".instalar .i-nao{background:transparent;color:var(--c-muted,#a3a3a3);border:1px solid var(--c-line,#2a2a2a)}" +
-      ".instalar button:focus-visible{outline:2px solid var(--c-accent,#76b900);outline-offset:2px}" +
+      ".instalar button:focus-visible{outline:2px solid var(--c-accent,#fdf51b);outline-offset:2px}" +
       "@keyframes instalar-entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}" +
       "@media(prefers-reduced-motion:reduce){.instalar{animation:none}}";
     document.head.appendChild(s);

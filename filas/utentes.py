@@ -2,7 +2,7 @@
 import hashlib
 import hmac
 import re
-from datetime import time
+from datetime import time, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -13,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from . import fila
-from .models import PerfilUtente, Senha, SenhaRemota
+from .models import PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, registar
 
 MAX_POR_DIA = 2
 ABERTURA = time(8, 0)
@@ -72,9 +72,15 @@ def criar_utente(nome, email, telefone, bi, palavra_passe):
         raise ErroUtente("Já existe uma conta com estes dados.")
 
 
-def emitir_para_utente(utente, servico, agora=None):
-    """Emite uma senha normal pela conta do utente, respeitando os limites."""
+def emitir_para_utente(utente, servico, prioritaria=False, agora=None):
+    """Emite uma senha pela conta do utente (normal, ou prioritária se validada), respeitando os limites."""
     agora = agora or timezone.localtime()
+    prioridade = Senha.Prioridade.NORMAL
+    if prioritaria:
+        vigente = prioridade_vigente(utente, agora.date())
+        if vigente is None:
+            raise ErroUtente("Não tem prioridade validada.")
+        prioridade = vigente.categoria
     if not (ABERTURA <= agora.time() <= FECHO):
         raise ErroUtente(
             f"Só é possível pedir senha entre as {ABERTURA:%H:%M} e as {FECHO:%H:%M}."
@@ -87,6 +93,51 @@ def emitir_para_utente(utente, servico, agora=None):
             raise ErroUtente("Já tem uma senha activa. Aguarde o atendimento antes de pedir outra.")
         if hoje_utente.count() >= MAX_POR_DIA:
             raise ErroUtente(f"Atingiu o limite de {MAX_POR_DIA} senhas por dia.")
-        senha = fila.emitir_senha(servico, Senha.Prioridade.NORMAL, utente.user)
+        senha = fila.emitir_senha(servico, prioridade, utente.user)
         SenhaRemota.objects.create(senha=senha, utente=utente)
     return senha
+
+
+# ---------- Prioridade: pedido do utente e validação por um funcionário ----------
+VALIDADE_DIAS = 365
+VALIDADE_GRAVIDA_DIAS = 270
+
+
+def prioridade_vigente(utente, hoje=None):
+    """O pedido validado e ainda dentro da validade, ou None."""
+    hoje = hoje or timezone.localdate()
+    return (
+        utente.pedidos_prioridade.filter(estado=PedidoPrioridade.Estado.VALIDADO, valido_ate__gte=hoje)
+        .order_by("-decidido_em")
+        .first()
+    )
+
+
+def pedir_prioridade(utente, categoria):
+    validas = [v for v, _ in PedidoPrioridade._meta.get_field("categoria").choices]
+    if categoria not in validas:
+        raise ErroUtente("Escolha uma categoria válida.")
+    if prioridade_vigente(utente):
+        raise ErroUtente("A sua prioridade já está validada.")
+    try:
+        with transaction.atomic():
+            return PedidoPrioridade.objects.create(utente=utente, categoria=categoria)
+    except IntegrityError:
+        raise ErroUtente("Já tem um pedido pendente. Apresente o documento num balcão.")
+
+
+def decidir_pedido(pedido, funcionario, aprovar, hoje=None):
+    """O funcionário valida ou recusa depois de ver o documento no balcão."""
+    with transaction.atomic():
+        pedido = PedidoPrioridade.objects.select_for_update().get(pk=pedido.pk)
+        if pedido.estado != PedidoPrioridade.Estado.PENDENTE:
+            raise ErroUtente("Este pedido já foi decidido.")
+        pedido.estado = PedidoPrioridade.Estado.VALIDADO if aprovar else PedidoPrioridade.Estado.RECUSADO
+        pedido.validado_por = funcionario
+        pedido.decidido_em = timezone.now()
+        if aprovar:
+            dias = VALIDADE_GRAVIDA_DIAS if pedido.categoria == Senha.Prioridade.GRAVIDA else VALIDADE_DIAS
+            pedido.valido_ate = (hoje or timezone.localdate()) + timedelta(days=dias)
+        pedido.save()
+    registar(funcionario, "prioridade_validada" if aprovar else "prioridade_recusada", f"pedido {pedido.pk}")
+    return pedido

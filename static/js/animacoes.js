@@ -233,7 +233,7 @@
 
   var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   var w = 0, h = 0, estrelas = [];
-  var ink = "#ffffff", acc = "#76b900", claro = false;
+  var ink = "#ffffff", acc = "#fdf51b", claro = false;
   var px = 0, py = 0, alvoX = 0, alvoY = 0;
   var offset = 0;
   try { offset = (parseFloat(sessionStorage.getItem("universo-t")) || 0) * 1000; } catch (e) {}
@@ -250,7 +250,7 @@
   function cores() {
     var cs = getComputedStyle(raiz);
     ink = cs.getPropertyValue("--c-ink").trim() || "#ffffff";
-    acc = cs.getPropertyValue("--c-accent").trim() || "#76b900";
+    acc = cs.getPropertyValue("--c-accent").trim() || "#fdf51b";
     claro = !raiz.classList.contains("dark");
   }
 
