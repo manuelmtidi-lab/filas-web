@@ -59,11 +59,17 @@ class Senha(models.Model):
     prioridade = models.CharField(max_length=12, choices=Prioridade.choices, default=Prioridade.NORMAL)
     estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.ESPERA)
     criada_em = models.DateTimeField("hora de chegada", default=timezone.now)
+    letra = models.CharField(
+        max_length=3, blank=True, default="",
+        help_text="Prefixo da senha: P nas prioritárias, a sigla do serviço nas restantes.",
+    )
 
     class Meta:
         ordering = ["criada_em"]
         constraints = [
-            models.UniqueConstraint(fields=["servico", "dia", "numero"], name="senha_unica_por_servico_e_dia"),
+            models.UniqueConstraint(
+                fields=["servico", "dia", "letra", "numero"], name="senha_unica_por_servico_dia_letra"
+            ),
         ]
         indexes = [models.Index(fields=["dia", "estado"])]
 
@@ -72,7 +78,7 @@ class Senha(models.Model):
 
     @property
     def codigo(self):
-        return f"{self.servico.sigla}{self.numero:03d}"
+        return f"{self.letra or self.servico.sigla}{self.numero:03d}"
 
     @property
     def prioritaria(self):

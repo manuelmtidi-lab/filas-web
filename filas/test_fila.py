@@ -51,7 +51,7 @@ class OrdemDeChamadaTest(BaseFila):
         self.emitir(Senha.Prioridade.IDOSO)
         self.emitir(Senha.Prioridade.GRAVIDA)
         ordem = [self.atender() for _ in range(4)]
-        self.assertEqual(ordem, ["B003", "B004", "B001", "B002"])
+        self.assertEqual(ordem, ["P001", "P002", "B001", "B002"])
 
     def test_alternancia_chama_uma_normal_apos_n_prioritarias(self):
         n = parametro("alternancia")
@@ -60,7 +60,7 @@ class OrdemDeChamadaTest(BaseFila):
         for _ in range(n + 1):
             self.emitir(Senha.Prioridade.IDOSO)
         ordem = [self.atender() for _ in range(n + 3)]
-        esperado = [f"B{i:03d}" for i in range(3, 3 + n)] + ["B001", f"B{3 + n:03d}", "B002"]
+        esperado = [f"P{i:03d}" for i in range(1, n + 1)] + ["B001", f"P{n + 1:03d}", "B002"]
         self.assertEqual(ordem, esperado)
 
 

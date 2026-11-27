@@ -21,8 +21,11 @@ def emitir_senha(servico, prioridade=Senha.Prioridade.NORMAL, utilizador=None):
     """Emite a próxima senha do dia (a numeração recomeça em 1 todos os dias)."""
     Servico.objects.select_for_update().get(pk=servico.pk)  # evita números repetidos
     hoje = timezone.localdate()
-    ultimo = Senha.objects.filter(servico=servico, dia=hoje).aggregate(m=Max("numero"))["m"] or 0
-    senha = Senha.objects.create(servico=servico, dia=hoje, numero=ultimo + 1, prioridade=prioridade)
+    letra = "P" if prioridade != Senha.Prioridade.NORMAL else servico.sigla
+    ultimo = Senha.objects.filter(servico=servico, dia=hoje, letra=letra).aggregate(m=Max("numero"))["m"] or 0
+    senha = Senha.objects.create(
+        servico=servico, dia=hoje, letra=letra, numero=ultimo + 1, prioridade=prioridade
+    )
     registar(utilizador, "senha_emitida", senha.codigo)
     return senha
 

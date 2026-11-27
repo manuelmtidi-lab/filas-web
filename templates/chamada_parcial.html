@@ -22,7 +22,7 @@
         <li class="balcao flex items-center justify-between gap-3"
             data-balcao="{{ item.balcao.numero }}"
             data-estado="{% if item.atendimento %}{{ item.atendimento.senha.estado }}{% else %}livre{% endif %}"
-            {% if item.atendimento %}data-senha="{{ item.atendimento.senha.codigo }}" data-letra="{{ item.atendimento.senha.servico.sigla }}" data-numero="{{ item.atendimento.senha.numero }}" data-chamadas="{{ item.atendimento.chamadas }}"{% endif %}>
+            {% if item.atendimento %}data-senha="{{ item.atendimento.senha.codigo }}" data-letra="{{ item.atendimento.senha.letra|default:item.atendimento.senha.servico.sigla }}" data-numero="{{ item.atendimento.senha.numero }}" data-chamadas="{{ item.atendimento.chamadas }}"{% endif %}>
           <span class="text-lg font-bold">{{ item.balcao }}</span>
           <span class="balcao-codigo text-3xl font-bold tabular-nums">{% if item.atendimento %}{{ item.atendimento.senha.codigo }}{% else %}<span class="text-muted">—</span>{% endif %}</span>
         </li>
