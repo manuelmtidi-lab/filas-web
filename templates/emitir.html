@@ -1,0 +1,42 @@
+{% extends "base_terminal.html" %}
+{% load static %}
+{% block title %}Retirar senha{% endblock %}
+
+{% block content %}
+<header class="animar-entrada flex items-center gap-4">
+  {% include "components/logo.html" with tamanho="48" %}
+  <div class="leading-tight">
+    <p class="rotulo">Bem-vindo</p>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">Retire a sua senha</h1>
+  </div>
+  {% if user.is_authenticated %}<a href="{% url 'inicio' %}" class="btn ml-auto">← Voltar ao painel</a>{% endif %}
+</header>
+
+<div class="mt-8 grid gap-6">
+  {% for servico in servicos %}
+  <form method="post" class="cartao animar-entrada p-5 sm:p-6" style="animation-delay: {{ forloop.counter0|add:1 }}00ms">
+    {% csrf_token %}
+    <input type="hidden" name="servico" value="{{ servico.pk }}">
+    <h2 class="text-xl font-bold">{{ servico.nome }}</h2>
+    {% if servico.descricao %}<p class="mt-1 text-muted">{{ servico.descricao }}</p>{% endif %}
+    <p class="rotulo mt-5">Escolha o tipo de atendimento</p>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      {% for valor, nome in prioridades %}
+      <button type="submit" name="prioridade" value="{{ valor }}"
+        class="min-h-20 border px-4 text-left text-lg font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent
+        {% if valor == 'normal' %}border-accent bg-accent text-accent-ink hover:opacity-90 sm:col-span-2{% else %}border-line bg-surface-2 text-ink hover:border-accent{% endif %}">
+        {% if valor == 'normal' %}Atendimento normal{% else %}{{ nome }}{% endif %}
+        {% if valor != 'normal' %}<span class="block text-sm font-normal text-muted">Atendimento prioritário</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </form>
+  {% empty %}
+  <p class="cartao p-6 text-muted">De momento não há serviços disponíveis.</p>
+  {% endfor %}
+</div>
+<footer class="mt-auto flex items-center gap-3 pt-10 text-xs text-muted">
+  <span class="inline-block bg-white p-1.5"><img src="{% static 'img/itcl.png' %}" alt="Instituto Técnico Comercial de Luanda" width="357" height="120" class="h-9 w-auto"></span>
+  <span>Prova de Aptidão Profissional · Instituto Técnico Comercial de Luanda</span>
+</footer>
+{% endblock %}

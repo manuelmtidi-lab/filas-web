@@ -1,0 +1,55 @@
+{% load tailwind_cli static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Entrar{% endblock %} · Filas</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tema");
+        var escuro = t ? t === "dark" : true;
+        document.documentElement.classList.toggle("dark", escuro);
+      } catch (e) {}
+    })();
+  </script>
+  {% tailwind_css %}
+  <link rel="stylesheet" href="{% static 'css/login.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=3">
+</head>
+<body class="min-h-screen bg-bg font-sans text-ink antialiased">
+  <canvas id="fundo" class="fundo-login" aria-hidden="true"></canvas>
+  <div class="login-brilho" aria-hidden="true"></div>
+
+  <div class="login-pagina">
+    <main class="login-cartao login-horizontal w-full max-w-3xl">
+
+      <section class="login-marca">
+        <div>
+          <div class="entra flex items-center gap-3" style="--i: 0">
+            {% include "components/logo.html" with tamanho="44" %}
+          </div>
+          <p class="login-rotulo entra mt-5" style="--i: 1">Gestão de filas</p>
+          <h1 class="entra mt-2 text-2xl font-bold tracking-tight sm:text-3xl" style="--i: 2">{% block marca_titulo %}Atendimento sem filas confusas{% endblock %}</h1>
+          <p class="entra mt-3 text-sm text-muted" style="--i: 3">{% block marca_texto %}Senhas digitais, painel de chamada e atendimento prioritário.{% endblock %}</p>
+        </div>
+        <div class="login-barras entra" style="--i: 4" aria-hidden="true"><i></i><i></i><i></i></div>
+      </section>
+
+      <section class="login-lado">
+        {% block corpo %}{% endblock %}
+      </section>
+    </main>
+
+    <footer class="rodape-login entra" style="--i: 8">
+      <div class="rodape-item">
+        <span class="login-rotulo">Escola</span>
+        <span class="rodape-placa"><img src="{% static 'img/itcl.png' %}" alt="Instituto Técnico Comercial de Luanda" width="357" height="120" loading="lazy"></span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{% static 'js/fundo-guilhoche.js' %}?v=1" defer></script>
+  <script src="{% static 'js/instalar.js' %}" defer></script>
+</body>
+</html>

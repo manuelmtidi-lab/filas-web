@@ -1,0 +1,32 @@
+{% load tailwind_cli static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Senha{% endblock %} · Filas</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tema");
+        var escuro = t ? t === "dark" : true;
+        document.documentElement.classList.toggle("dark", escuro);
+      } catch (e) {}
+    })();
+  </script>
+  {% tailwind_css %}
+  <link rel="stylesheet" href="{% static 'css/efeitos.css' %}">
+  <link rel="stylesheet" href="{% static 'css/crud.css' %}">
+  <link rel="stylesheet" href="{% static 'css/animacoes.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=3">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
+</head>
+<body class="min-h-screen bg-bg font-sans text-ink antialiased">
+  <canvas id="fundo-fila" class="fundo-fila" aria-hidden="true"></canvas>
+  <main class="mx-auto flex min-h-screen w-full {% block largura %}max-w-4xl{% endblock %} flex-col px-4 py-8 sm:px-8">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'js/fundo-fila.js' %}?v=1" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

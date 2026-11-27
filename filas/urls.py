@@ -1,0 +1,16 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.inicio, name="inicio"),
+    path("emitir/", views.emitir, name="emitir"),
+    path("senha/<int:pk>/", views.senha_detalhe, name="senha"),
+    path("painel/", views.painel, name="painel"),
+    path("painel/dados/", views.painel_dados, name="painel_dados"),
+    path("balcoes/", views.balcoes_escolha, name="balcoes"),
+    path("balcao/<int:numero>/", views.balcao_terminal, name="balcao"),
+    path("balcao/<int:numero>/accao/", views.balcao_accao, name="balcao_accao"),
+    path("supervisor/", views.supervisor, name="supervisor"),
+    path("supervisor/dados/", views.supervisor_dados, name="supervisor_dados"),
+]

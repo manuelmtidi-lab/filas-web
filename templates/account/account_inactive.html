@@ -1,0 +1,10 @@
+{% extends "account/entrada_base.html" %}
+{% block title %}Conta a aguardar aprovação{% endblock %}
+{% block marca_titulo %}Quase pronto{% endblock %}
+{% block marca_texto %}A sua conta foi criada. Falta só a aprovação de um administrador.{% endblock %}
+
+{% block corpo %}
+<h2 class="entra text-lg font-bold" style="--i: 2">Conta a aguardar aprovação</h2>
+<p class="entra mt-3 text-sm text-muted" style="--i: 3">O seu acesso ainda não está activo. Quando um administrador aprovar a conta, poderá entrar com este email e palavra-passe.</p>
+<a href="{% url 'account_login' %}" class="entra mt-8 flex h-11 w-full items-center justify-center border border-line text-sm font-semibold transition-colors hover:bg-surface-2" style="--i: 4">Voltar ao início de sessão</a>
+{% endblock %}

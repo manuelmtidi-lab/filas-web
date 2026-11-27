@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Balcões{% endblock %}
+
+{% block content %}
+<header class="animar-entrada">
+  <p class="rotulo">Atendimento</p>
+  <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Escolha o seu balcão</h1>
+</header>
+<div class="mt-8 grid gap-4 sm:grid-cols-3">
+  {% for b in balcoes %}
+  <a href="{% url 'balcao' b.numero %}" class="cartao p-6 text-center transition-colors hover:border-accent">
+    <p class="rotulo">Balcão</p>
+    <p class="mt-2 text-5xl font-bold tabular-nums">{{ b.numero }}</p>
+  </a>
+  {% empty %}
+  <p class="text-muted">Sem balcões activos.</p>
+  {% endfor %}
+</div>
+{% endblock %}

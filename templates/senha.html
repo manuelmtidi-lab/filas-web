@@ -1,0 +1,47 @@
+{% extends "base_terminal.html" %}
+{% block title %}Senha {{ senha.codigo }}{% endblock %}
+
+{% block content %}
+<article class="cartao animar-entrada mx-auto mt-4 w-full max-w-md p-8 text-center">
+  <p class="rotulo">{{ senha.servico.nome }}</p>
+  <p class="mt-4 text-7xl font-bold tracking-tight tabular-nums sm:text-8xl">{{ senha.codigo }}</p>
+  {% if senha.prioritaria %}
+  <p class="mt-3"><span class="tag" data-tom="ok">Prioritária · {{ senha.get_prioridade_display }}</span></p>
+  {% endif %}
+  <dl class="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-6 text-left">
+    <div>
+      <dt class="rotulo">Hora de chegada</dt>
+      <dd class="mt-1 text-xl font-bold tabular-nums">{{ senha.criada_em|date:"H:i" }}</dd>
+    </div>
+    <div>
+      <dt class="rotulo">Pessoas à frente</dt>
+      <dd class="mt-1 text-xl font-bold tabular-nums">{{ a_frente }}</dd>
+    </div>
+    <div class="col-span-2">
+      <dt class="rotulo">Espera estimada</dt>
+      <dd class="mt-1 text-xl font-bold tabular-nums">cerca de {{ estimativa }} min</dd>
+    </div>
+  </dl>
+  <p class="mt-6 text-sm text-muted">{{ senha.criada_em|date:"d/m/Y" }} · Aguarde que o seu número seja chamado no painel.</p>
+</article>
+
+<div class="mx-auto mt-6 flex w-full max-w-md gap-3 print:hidden">
+  <button type="button" onclick="window.print()" class="btn btn-primario flex-1">Imprimir</button>
+  <a href="{% url 'emitir' %}" class="btn flex-1">Nova senha</a>
+  {% if user.is_authenticated %}<a href="{% url 'inicio' %}" class="btn flex-1">Painel</a>{% endif %}
+</div>
+<p class="mt-4 text-center text-sm text-muted print:hidden">Volta ao início em <span id="contagem">30</span> s.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var restante = 30, el = document.getElementById("contagem");
+    setInterval(function () {
+      restante -= 1;
+      if (el) el.textContent = restante;
+      if (restante <= 0) window.location.href = "{% url 'emitir' %}";
+    }, 1000);
+  })();
+</script>
+{% endblock %}

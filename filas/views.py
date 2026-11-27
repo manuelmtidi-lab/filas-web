@@ -1,0 +1,298 @@
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from . import fila
+from .perfis import ATENDER, SUPERVISIONAR, exigir
+from .models import Atendimento, Balcao, Senha, Servico
+
+
+@login_required
+def inicio(request):
+    agora = timezone.now()
+    hoje = timezone.localdate()
+    senhas = Senha.objects.filter(dia=hoje)
+
+    abertos = {
+        a.balcao_id: a
+        for a in Atendimento.objects.filter(senha__dia=hoje, senha__estado__in=fila.ESTADOS_ABERTOS)
+        .select_related("senha", "senha__servico")
+    }
+    balcoes = [{"balcao": b, "atendimento": abertos.get(b.pk)} for b in Balcao.objects.filter(activo=True)]
+
+    em_espera = list(senhas.filter(estado=Senha.Estado.ESPERA).select_related("servico"))
+    em_espera.sort(key=lambda s: (not s.prioritaria, s.criada_em))
+    for s in em_espera:
+        s.espera_min = int((agora - s.criada_em).total_seconds() // 60)
+
+    esperas = [
+        a.espera_minutos
+        for a in Atendimento.objects.filter(senha__dia=hoje, inicio_em__isnull=False).select_related("senha")
+    ]
+
+    contexto = {
+        "hoje": hoje,
+        "balcoes": balcoes,
+        "total": senhas.count(),
+        "em_espera": len(em_espera),
+        "concluidas": senhas.filter(estado=Senha.Estado.CONCLUIDA).count(),
+        "ausentes": senhas.filter(estado=Senha.Estado.AUSENTE).count(),
+        "espera_media": round(sum(esperas) / len(esperas)) if esperas else None,
+        "proximas": em_espera[:8],
+        "resto": max(len(em_espera) - 8, 0),
+    }
+    return render(request, "inicio.html", contexto)
+
+
+# ---------- Terminal do utente (público, sem dados pessoais) ----------
+
+def emitir(request):
+    servicos = Servico.objects.filter(activo=True)
+    if request.method == "POST":
+        try:
+            servico = servicos.get(pk=int(request.POST.get("servico", "")))
+        except (ValueError, Servico.DoesNotExist):
+            raise Http404("Serviço inválido.")
+        prioridade = request.POST.get("prioridade", Senha.Prioridade.NORMAL)
+        if prioridade not in Senha.Prioridade.values:
+            prioridade = Senha.Prioridade.NORMAL
+        senha = fila.emitir_senha(servico, prioridade, request.user)
+        return redirect("senha", pk=senha.pk)
+    return render(request, "emitir.html", {"servicos": servicos, "prioridades": Senha.Prioridade.choices})
+
+
+def senha_detalhe(request, pk):
+    senha = get_object_or_404(Senha.objects.select_related("servico"), pk=pk)
+    contexto = {
+        "senha": senha,
+        "a_frente": fila.pessoas_a_frente(senha),
+        "estimativa": fila.estimar_espera(senha),
+    }
+    return render(request, "senha.html", contexto)
+
+
+# ---------- Painel de chamada (público, para a TV da sala de espera) ----------
+from django.http import JsonResponse
+
+
+def painel(request):
+    return render(request, "painel.html")
+
+
+def painel_dados(request):
+    hoje = timezone.localdate()
+    atendimentos = (
+        Atendimento.objects.filter(senha__dia=hoje)
+        .select_related("senha", "senha__servico", "balcao")
+        .order_by("-chamada_em")
+    )
+    ultimo = atendimentos.first()
+    chamada = None
+    if ultimo:
+        chamada = {
+            "chave": f"{ultimo.pk}-{ultimo.chamadas}",
+            "codigo": ultimo.senha.codigo,
+            "balcao": ultimo.balcao.numero,
+            "servico": ultimo.senha.servico.nome,
+            "prioritaria": ultimo.senha.prioritaria,
+        }
+
+    abertos = {
+        a.balcao_id: a
+        for a in atendimentos.filter(senha__estado__in=fila.ESTADOS_ABERTOS)
+    }
+    balcoes = []
+    for b in Balcao.objects.filter(activo=True):
+        a = abertos.get(b.pk)
+        balcoes.append({
+            "numero": b.numero,
+            "codigo": a.senha.codigo if a else None,
+            "estado": a.senha.estado if a else "livre",
+        })
+
+    recentes = [
+        {"codigo": a.senha.codigo, "balcao": a.balcao.numero}
+        for a in atendimentos[1:7]
+    ]
+    em_espera = Senha.objects.filter(dia=hoje, estado=Senha.Estado.ESPERA).count()
+    return JsonResponse({
+        "chamada": chamada,
+        "balcoes": balcoes,
+        "recentes": recentes,
+        "em_espera": em_espera,
+        "hora": timezone.localtime().strftime("%H:%M"),
+    })
+
+
+# ---------- Terminal do funcionário (com login) ----------
+from django.contrib import messages
+from django.views.decorators.http import require_POST
+
+
+def _atendimento_aberto(balcao):
+    return (
+        Atendimento.objects.filter(
+            balcao=balcao, senha__dia=timezone.localdate(), senha__estado__in=fila.ESTADOS_ABERTOS
+        )
+        .select_related("senha", "senha__servico")
+        .first()
+    )
+
+
+@exigir(*ATENDER)
+def balcoes_escolha(request):
+    return render(request, "balcoes.html", {"balcoes": Balcao.objects.filter(activo=True)})
+
+
+@exigir(*ATENDER)
+def balcao_terminal(request, numero):
+    balcao = get_object_or_404(Balcao, numero=numero, activo=True)
+    hoje = timezone.localdate()
+    contexto = {
+        "balcao": balcao,
+        "atendimento": _atendimento_aberto(balcao),
+        "em_espera": Senha.objects.filter(dia=hoje, estado=Senha.Estado.ESPERA).count(),
+        "atendidos": Atendimento.objects.filter(
+            balcao=balcao, senha__dia=hoje, senha__estado=Senha.Estado.CONCLUIDA
+        ).count(),
+    }
+    return render(request, "balcao.html", contexto)
+
+
+@exigir(*ATENDER)
+@require_POST
+def balcao_accao(request, numero):
+    balcao = get_object_or_404(Balcao, numero=numero, activo=True)
+    accao = request.POST.get("accao", "")
+    try:
+        if accao == "chamar":
+            chamado = None
+            for servico in Servico.objects.filter(activo=True):
+                chamado = fila.chamar_proximo(balcao, servico, request.user)
+                if chamado:
+                    break
+            if not chamado:
+                messages.info(request, "Não há senhas em espera.")
+        else:
+            atendimento = _atendimento_aberto(balcao)
+            if atendimento is None:
+                raise fila.ErroFila("Não há nenhuma senha neste balcão.")
+            funcoes = {
+                "repetir": fila.repetir_chamada,
+                "iniciar": fila.iniciar_atendimento,
+                "ausente": fila.marcar_ausente,
+                "concluir": fila.concluir,
+            }
+            if accao not in funcoes:
+                raise fila.ErroFila("Acção inválida.")
+            funcoes[accao](atendimento, request.user)
+    except fila.ErroFila as erro:
+        messages.error(request, str(erro))
+    return redirect("balcao", numero=balcao.numero)
+
+
+# ---------- Painel do supervisor (com login) ----------
+from datetime import timedelta
+from django.db.models import Count
+
+
+def _media(valores):
+    valores = [v for v in valores if v is not None]
+    return round(sum(valores) / len(valores), 1) if valores else None
+
+
+@exigir(*SUPERVISIONAR)
+def supervisor(request):
+    return render(request, "supervisor.html")
+
+
+@exigir(*SUPERVISIONAR)
+def supervisor_dados(request):
+    hoje = timezone.localdate()
+    inicio_semana = hoje - timedelta(days=6)
+
+    # Afluência por hora (hoje)
+    por_hora = [0] * 24
+    for criada in Senha.objects.filter(dia=hoje).values_list("criada_em", flat=True):
+        por_hora[timezone.localtime(criada).hour] += 1
+
+    # Atendimentos dos últimos 7 dias com espera medida
+    atendimentos = list(
+        Atendimento.objects.filter(senha__dia__gte=inicio_semana)
+        .exclude(senha__servico__sigla="A")
+        .select_related("senha")
+        .order_by("chamada_em")
+    )
+
+    # Espera média por dia
+    dias, medias_dia = [], []
+    for i in range(7):
+        d = inicio_semana + timedelta(days=i)
+        dias.append(d.strftime("%d/%m"))
+        medias_dia.append(_media(a.espera_minutos for a in atendimentos if a.senha.dia == d))
+
+    # Prioritários contra normais (H2)
+    prioritarios = _media(a.espera_minutos for a in atendimentos if a.senha.prioritaria)
+    normais = _media(a.espera_minutos for a in atendimentos if not a.senha.prioritaria)
+
+    # Estimativa da média móvel contra espera real (H3): para cada atendimento concluído,
+    # a média das durações dos N anteriores (N = parâmetro) multiplicada pelas pessoas à frente
+    # não é reconstituível sem guardar a estimativa, por isso usa-se a espera real das últimas senhas.
+    ultimas = [a for a in atendimentos if a.espera_minutos is not None][-20:]
+    reais = [round(a.espera_minutos, 1) for a in ultimas]
+    codigos = [a.senha.codigo for a in ultimas]
+
+    senhas_hoje = Senha.objects.filter(dia=hoje)
+    resumo = {
+        "emitidas_hoje": senhas_hoje.count(),
+        "concluidas_hoje": senhas_hoje.filter(estado=Senha.Estado.CONCLUIDA).count(),
+        "ausentes_hoje": senhas_hoje.filter(estado=Senha.Estado.AUSENTE).count(),
+        "espera_media_hoje": _media(a.espera_minutos for a in atendimentos if a.senha.dia == hoje),
+        "duracao_media": round(fila.media_movel_duracao(Servico.objects.filter(activo=True).first()), 1)
+        if Servico.objects.filter(activo=True).exists() else None,
+        "pico_hora": por_hora.index(max(por_hora)) if max(por_hora) else None,
+    }
+
+    return JsonResponse({
+        "resumo": resumo,
+        "afluencia": {"horas": [f"{h:02d}h" for h in range(24)], "valores": por_hora},
+        "semana": {"dias": dias, "medias": medias_dia},
+        "prioridade": {"prioritarios": prioritarios, "normais": normais},
+        "recentes": {"codigos": codigos, "reais": reais},
+    })
+
+
+# ---------- Painel de chamada (público, para o ecrã da sala de espera) ----------
+from django.views.decorators.cache import never_cache
+
+
+def _contexto_painel():
+    hoje = timezone.localdate()
+    atendimentos = Atendimento.objects.filter(senha__dia=hoje).select_related("senha", "senha__servico", "balcao")
+    abertos = {a.balcao_id: a for a in atendimentos.filter(senha__estado__in=fila.ESTADOS_ABERTOS)}
+    balcoes = [{"balcao": b, "atendimento": abertos.get(b.pk)} for b in Balcao.objects.filter(activo=True)]
+    chamadas = [a for a in abertos.values() if a.senha.estado == Senha.Estado.CHAMADA]
+    destaque = max(chamadas, key=lambda a: a.chamada_em) if chamadas else None
+    em_espera = Senha.objects.filter(dia=hoje, estado=Senha.Estado.ESPERA).count()
+    servico = Servico.objects.filter(activo=True).first()
+    estimativa = None
+    if servico:
+        estimativa = round(em_espera * fila.media_movel_duracao(servico) / max(len(balcoes), 1))
+    return {
+        "balcoes": balcoes,
+        "destaque": destaque,
+        "ultimas": list(atendimentos.order_by("-chamada_em")[:6]),
+        "em_espera": em_espera,
+        "estimativa": estimativa,
+    }
+
+
+@never_cache
+def painel(request):
+    return render(request, "painel.html", _contexto_painel())
+
+
+@never_cache
+def painel_dados(request):
+    return render(request, "painel_parcial.html", _contexto_painel())

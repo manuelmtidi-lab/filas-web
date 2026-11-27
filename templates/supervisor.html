@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Supervisor{% endblock %}
+
+{% block content %}
+<header class="animar-entrada">
+  <p class="rotulo">Supervisão</p>
+  <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Indicadores do atendimento</h1>
+  <p class="mt-1 text-muted">Afluência, tempos de espera e comparação entre prioritários e normais.</p>
+</header>
+
+<section class="mt-8 grid grid-cols-2 gap-4 xl:grid-cols-5" id="resumo"></section>
+
+<section class="mt-4 grid gap-4 lg:grid-cols-2">
+  <div class="cartao p-5">
+    <h2 class="rotulo">Afluência por hora (hoje)</h2>
+    <div class="mt-3 h-64"><canvas id="g-afluencia"></canvas></div>
+  </div>
+  <div class="cartao p-5">
+    <h2 class="rotulo">Espera média nos últimos 7 dias (min)</h2>
+    <div class="mt-3 h-64"><canvas id="g-semana"></canvas></div>
+  </div>
+  <div class="cartao p-5">
+    <h2 class="rotulo">Prioritários contra normais (min)</h2>
+    <div class="mt-3 h-64"><canvas id="g-prioridade"></canvas></div>
+  </div>
+  <div class="cartao p-5">
+    <h2 class="rotulo">Espera real das últimas senhas (min)</h2>
+    <div class="mt-3 h-64"><canvas id="g-recentes"></canvas></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  var URL_DADOS = "{% url 'supervisor_dados' %}";
+  var graficos = {};
+
+  function css(nome) { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
+  function criar(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function valor(v, sufixo) { return v === null || v === undefined ? "–" : v + (sufixo || ""); }
+
+  function cartao(titulo, texto) {
+    var c = criar("div", "cartao p-5");
+    c.appendChild(criar("p", "rotulo", titulo));
+    c.appendChild(criar("p", "mt-2 text-3xl font-bold tabular-nums", texto));
+    return c;
+  }
+
+  function resumo(r) {
+    var box = document.getElementById("resumo");
+    box.textContent = "";
+    box.appendChild(cartao("Emitidas hoje", valor(r.emitidas_hoje)));
+    box.appendChild(cartao("Concluídas", valor(r.concluidas_hoje)));
+    box.appendChild(cartao("Ausentes", valor(r.ausentes_hoje)));
+    box.appendChild(cartao("Espera média", valor(r.espera_media_hoje, " min")));
+    box.appendChild(cartao("Hora de pico", r.pico_hora === null ? "–" : String(r.pico_hora).padStart(2, "0") + "h"));
+  }
+
+  function grafico(id, tipo, rotulos, valores, nome) {
+    var cor = css("--c-accent"), marca = css("--c-marca"), linha = css("--c-line"), texto = css("--c-muted");
+    var corBarra = tipo === "bar" ? marca : cor;
+    if (graficos[id]) graficos[id].destroy();
+    graficos[id] = new Chart(document.getElementById(id), {
+      type: tipo,
+      data: {
+        labels: rotulos,
+        datasets: [{
+          label: nome, data: valores, backgroundColor: corBarra, borderColor: cor,
+          borderWidth: tipo === "line" ? 2 : 0, tension: 0.25, pointRadius: tipo === "line" ? 3 : 0,
+          spanGaps: true
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: linha }, ticks: { color: texto } },
+          y: { beginAtZero: true, grid: { color: linha }, ticks: { color: texto } }
+        }
+      }
+    });
+  }
+
+  function mostrar(d) {
+    resumo(d.resumo);
+    grafico("g-afluencia", "bar", d.afluencia.horas, d.afluencia.valores, "Senhas");
+    grafico("g-semana", "line", d.semana.dias, d.semana.medias, "Espera média");
+    grafico("g-prioridade", "bar", ["Prioritários", "Normais"], [d.prioridade.prioritarios, d.prioridade.normais], "Espera média");
+    grafico("g-recentes", "line", d.recentes.codigos, d.recentes.reais, "Espera");
+  }
+
+  function buscar() {
+    fetch(URL_DADOS, { cache: "no-store" }).then(function (r) { return r.json(); }).then(mostrar).catch(function () {});
+  }
+
+  buscar();
+  setInterval(buscar, 15000);
+  new MutationObserver(buscar).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
+{% endblock %}

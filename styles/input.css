@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@source "../templates";
+@source "../filas";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Geist";
+  src: url("/static/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Tema claro. Verde mais escuro para o texto ter contraste em fundo claro. */
+:root {
+  color-scheme: light;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --c-marca: #fdf51b;
+  --c-marca-2: #f60201;
+  --c-bg: #f5f4ee;
+  --c-surface: #ffffff;
+  --c-surface-2: #ecebe2;
+  --c-line: #d8d6c9;
+  --c-ink: #111108;
+  --c-muted: #54523f;
+  --c-accent: #111108;
+  --c-accent-soft: rgb(17 17 8 / 0.07);
+  --c-accent-ink: #fdf51b;
+  --c-brilho: #fdf51b;
+  --c-danger: #c40000;
+  --c-danger-soft: rgb(196 0 0 / 0.09);
+  --c-warn: #a64500;
+  --c-warn-soft: rgb(166 69 0 / 0.10);
+  --c-caution: #8a5a00;
+  --c-caution-soft: rgb(138 90 0 / 0.12);
+  --c-ok: #0f766e;
+  --c-ok-soft: rgb(15 118 110 / 0.10);
+}
+
+/* Tema escuro (principal): preto, um só acento verde. */
+.dark {
+  color-scheme: dark;
+  --c-bg: #0a0a09;
+  --c-surface: #131311;
+  --c-surface-2: #1c1b18;
+  --c-line: #2e2c26;
+  --c-ink: #f7f5e8;
+  --c-muted: #a9a597;
+  --c-accent: #fdf51b;
+  --c-accent-soft: rgb(253 245 27 / 0.12);
+  --c-accent-ink: #0a0a09;
+  --c-brilho: #fffbb0;
+  --c-danger: #ff5c4d;
+  --c-danger-soft: rgb(255 92 77 / 0.14);
+  --c-warn: #ff7a1a;
+  --c-warn-soft: rgb(255 122 26 / 0.15);
+  --c-caution: #ffb020;
+  --c-caution-soft: rgb(255 176 32 / 0.13);
+  --c-ok: #2dd4bf;
+  --c-ok-soft: rgb(45 212 191 / 0.12);
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-caution: var(--c-caution);
+  --color-caution-soft: var(--c-caution-soft);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-marca: var(--c-marca);
+  --color-marca-2: var(--c-marca-2);
+
+  /* Cantos técnicos, estilo NVIDIA */
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 4px;
+}
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@utility animar-entrada {
+  animation: subir 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animar-entrada { animation: none; }
+}
+
+/* A senha impressa fica sempre em preto sobre branco, seja qual for o tema. */
+@media print {
+  :root, .dark {
+    color-scheme: light;
+    --c-bg: #ffffff; --c-surface: #ffffff; --c-surface-2: #ffffff;
+    --c-line: #999999; --c-ink: #000000; --c-muted: #333333;
+    --c-accent: #000000; --c-accent-soft: transparent; --c-accent-ink: #ffffff;
+  }
+}

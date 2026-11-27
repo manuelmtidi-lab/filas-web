@@ -1,0 +1,133 @@
+{% load tailwind_cli static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Início{% endblock %} · Filas</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tema");
+        var escuro = t ? t === "dark" : true;
+        document.documentElement.classList.toggle("dark", escuro);
+      } catch (e) {}
+    })();
+  </script>
+  {% tailwind_css %}
+  <link rel="stylesheet" href="{% static 'css/efeitos.css' %}">
+  <link rel="stylesheet" href="{% static 'css/crud.css' %}">
+  <link rel="stylesheet" href="{% static 'css/animacoes.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=3">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+  {% block head %}{% endblock %}
+</head>
+<body data-nome="{{ user.get_full_name|default:user.username }}" class="min-h-screen bg-bg font-sans text-ink antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <canvas id="fundo-fila" class="fundo-fila" aria-hidden="true"></canvas>
+  <div class="flex min-h-screen">
+
+    <aside class="vt-lateral sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+      <a href="{% url 'inicio' %}" class="flex items-center gap-3 px-2">
+        {% include "components/logo.html" with tamanho="36" %}
+        <span class="leading-tight">
+          <span class="block text-sm font-bold">Filas</span>
+          <span class="block text-xs text-muted">Gestão de filas e atendimento</span>
+        </span>
+      </a>
+
+      <nav class="mt-8 flex flex-col gap-1">
+        {% with rota=request.resolver_match.url_name|default:"" %}
+        <a href="{% url 'inicio' %}" class="nav-item" {% if rota == 'inicio' %}aria-current="page"{% endif %}>
+          {% include "components/icon.html" with nome="painel" classe="size-[18px]" %} Início
+        </a>
+        <a href="{% url 'emitir' %}" class="nav-item" {% if rota == 'emitir' %}aria-current="page"{% endif %}>
+          {% include "components/icon.html" with nome="calendario" classe="size-[18px]" %} Emitir senha
+        </a>
+        <a href="{% url 'balcoes' %}" class="nav-item" {% if rota == 'balcoes' or rota == 'balcao' %}aria-current="page"{% endif %}>
+          {% include "components/icon.html" with nome="relogio" classe="size-[18px]" %} Balcão
+        </a>
+        <a href="{% url 'painel' %}" target="_blank" rel="noopener" class="nav-item">
+          {% include "components/icon.html" with nome="grafico" classe="size-[18px]" %} Painel de chamada
+        </a>
+        {% if perfil_actual == 'administrador' or perfil_actual == 'supervisor' %}
+        <a href="{% url 'supervisor' %}" class="nav-item" {% if rota == 'supervisor' %}aria-current="page"{% endif %}>
+          {% include "components/icon.html" with nome="grafico" classe="size-[18px]" %} Supervisor
+        </a>
+        {% endif %}
+        {# nav-filas: novas páginas entram aqui #}
+        {% endwith %}
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}" class="nav-item">
+          {% include "components/icon.html" with nome="escudo" classe="size-[18px]" %} Administração
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="mt-auto border-t border-line pt-4">
+        <div class="flex items-center gap-3 px-2">
+          <span class="grid size-9 place-items-center rounded-full bg-surface-2 text-sm font-semibold">{{ user.username|first|upper }}</span>
+          <div class="min-w-0 leading-tight">
+            <p class="truncate text-sm font-medium">{{ user.get_full_name|default:user.username }}</p>
+            <p class="truncate text-xs text-muted">{% with g=user.groups.first %}{{ g.name|default:"Sem perfil" }}{% endwith %}</p>
+          </div>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button type="button" data-tema class="grid size-9 place-items-center rounded-xl border border-line text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Alternar tema">
+            <span class="dark:hidden">{% include "components/icon.html" with nome="lua" classe="size-[18px]" %}</span>
+            <span class="hidden dark:inline">{% include "components/icon.html" with nome="sol" classe="size-[18px]" %}</span>
+          </button>
+          <form method="post" action="{% url 'account_logout' %}" class="flex-1">
+            {% csrf_token %}
+            <button class="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink">
+              {% include "components/icon.html" with nome="sair" classe="size-4" %} Sair
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="vt-cabecalho sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
+        <a href="{% url 'inicio' %}" class="flex items-center gap-2.5">
+          {% include "components/logo.html" with tamanho="32" %}
+          <span class="text-sm font-bold">Filas</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <button type="button" data-tema class="grid size-9 place-items-center rounded-xl border border-line text-muted" aria-label="Alternar tema">
+            <span class="dark:hidden">{% include "components/icon.html" with nome="lua" classe="size-[18px]" %}</span>
+            <span class="hidden dark:inline">{% include "components/icon.html" with nome="sol" classe="size-[18px]" %}</span>
+          </button>
+          <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button class="grid size-9 place-items-center rounded-xl border border-line text-muted" aria-label="Sair">
+              {% include "components/icon.html" with nome="sair" classe="size-[18px]" %}
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-6 lg:px-10 lg:pt-10">
+        {% if messages %}<div role="status">{% for m in messages %}<p class="msg" data-tipo="{{ m.level_tag }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tema]");
+      if (!b) return;
+      var escuro = document.documentElement.classList.toggle("dark");
+      try { localStorage.setItem("tema", escuro ? "dark" : "light"); } catch (err) {}
+    });
+  </script>
+  <script src="{% static 'js/painel.js' %}" defer></script>
+  <script src="{% static 'js/animacoes.js' %}?v=11" defer></script>
+  <script src="{% static 'js/abertura.js' %}?v=1" defer></script>
+  <script src="{% static 'js/fundo-fila.js' %}?v=1" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

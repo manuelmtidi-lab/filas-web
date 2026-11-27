@@ -1,0 +1,147 @@
+/* Fundos e peças próprias do sistema de filas. Carrega depois dos outros ficheiros. Ver DESIGN.md. */
+
+/* ---- Painel e terminal: canvas da fila ---- */
+.fundo-fila {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+}
+
+/* Troca a grelha verde antiga por dois brilhos suaves: amarelo no topo, vermelho em baixo */
+body::before {
+  background-image:
+    radial-gradient(60rem 22rem at 85% -4rem, color-mix(in oklab, var(--c-marca) 12%, transparent), transparent 70%),
+    radial-gradient(40rem 20rem at 0% 110%, color-mix(in oklab, var(--c-marca-2) 7%, transparent), transparent 70%);
+  background-size: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* ---- Login: rosácea de guilhoché ---- */
+.fundo-login {
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+}
+.login-brilho {
+  background: radial-gradient(36rem 36rem at 50% 50%, color-mix(in oklab, var(--c-marca) 10%, transparent), transparent 70%);
+}
+.login-brilho::after { display: none; }
+.login-cartao::before { background: var(--c-marca); }
+
+/* ---- Bilhete: senha em espera, com os dois entalhes laterais ---- */
+.bilhete {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+  -webkit-mask:
+    radial-gradient(circle 6px at 0 50%, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 50%, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 6px at 0 50%, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 50%, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+.bilhete[data-prio="1"] { box-shadow: inset 3px 0 0 var(--c-marca); }
+
+/* ---- Balcão: estado da posição de atendimento ---- */
+.balcao {
+  position: relative;
+  padding: 1rem;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+}
+.balcao[data-estado="chamada"] { border-color: var(--c-accent); }
+.balcao[data-estado="chamada"] .balcao-codigo { animation: balcao-pisca 1.4s var(--ease) infinite; }
+@keyframes balcao-pisca { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .balcao[data-estado="chamada"] .balcao-codigo { animation: none; }
+}
+
+/* ---- Login horizontal: painel da marca à esquerda, formulário à direita ---- */
+.login-horizontal { display: grid; grid-template-columns: 1fr; }
+.login-marca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem;
+  background: var(--c-surface-2);
+  border-bottom: 1px solid var(--c-line);
+}
+.login-marca::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--c-marca);
+}
+.login-lado { padding: 2rem; }
+.login-barras { display: grid; gap: 0.5rem; }
+.login-barras i { display: block; height: 6px; background: var(--c-marca); }
+.login-barras i:nth-child(2) { width: 72%; background: var(--c-ink); opacity: 0.85; }
+.login-barras i:nth-child(3) { width: 44%; background: var(--c-marca-2); }
+@media (min-width: 768px) {
+  .login-horizontal { grid-template-columns: 5fr 6fr; }
+  .login-marca { border-bottom: 0; border-right: 1px solid var(--c-line); }
+}
+
+/* ---- Aviso discreto de abertura (canto inferior direito) ---- */
+.aviso-abertura {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.875rem 1rem;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+  box-shadow: inset 3px 0 0 var(--c-marca), 0 12px 30px -16px rgb(0 0 0 / 0.5);
+  animation: aviso-entra 380ms var(--ease) both, aviso-sai 320ms var(--ease) 2800ms forwards;
+}
+.aviso-abertura svg { flex: none; }
+.aviso-texto strong { display: block; font-size: 0.9375rem; }
+.aviso-texto small { display: block; margin-top: 0.125rem; font-size: 0.75rem; color: var(--c-muted); }
+.aviso-tempo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-accent);
+  transform-origin: left;
+  animation: aviso-tempo 3100ms linear both;
+}
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(12px); } }
+@keyframes aviso-sai { to { opacity: 0; transform: translateY(8px); } }
+@keyframes aviso-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---- Painel de chamada: pisca quando há uma chamada nova ou repetida ---- */
+#ligacao[hidden] { display: none; }
+.chamando { outline: 4px solid transparent; outline-offset: -4px; animation: aviso-chamando 3s var(--ease) both; }
+@keyframes aviso-chamando {
+  0%, 100% { outline-color: transparent; }
+  15%, 55% { outline-color: var(--c-accent); background-color: var(--c-accent-soft); }
+  35%, 75% { outline-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chamando { animation: none; outline-color: var(--c-accent); }
+}

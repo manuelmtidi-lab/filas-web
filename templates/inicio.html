@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+
+{% block content %}
+<header class="animar-entrada flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="rotulo">{{ hoje|date:"l, j \d\e F \d\e Y"|capfirst }}</p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Olá, {{ user.first_name|default:user.username }}</h1>
+    <p class="mt-1 text-muted">Estado da fila neste momento. Actualiza sozinho a cada 10 segundos.</p>
+  </div>
+  <a href="{% url 'emitir' %}" class="btn btn-primario">Emitir senha</a>
+</header>
+
+<div id="fila-viva" class="mt-8 grid gap-4 lg:grid-cols-3"
+     hx-get="{% url 'inicio' %}" hx-trigger="every 10s" hx-select="#fila-viva" hx-target="#fila-viva" hx-swap="outerHTML">
+
+  <section class="cartao p-5 lg:col-span-2">
+    <h2 class="rotulo">Balcões</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+      {% for item in balcoes %}
+      <article class="balcao" data-estado="{% if item.atendimento %}{{ item.atendimento.senha.estado }}{% else %}livre{% endif %}">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold">{{ item.balcao }}</p>
+          {% if not item.atendimento %}<span class="tag" data-tom="ok">Livre</span>
+          {% elif item.atendimento.senha.estado == "chamada" %}<span class="tag" data-tom="aviso">A chamar</span>
+          {% else %}<span class="tag">Em atendimento</span>{% endif %}
+        </div>
+        <p class="balcao-codigo mt-3 text-4xl font-bold tabular-nums">{% if item.atendimento %}{{ item.atendimento.senha.codigo }}{% else %}—{% endif %}</p>
+        {% if item.atendimento %}<p class="mt-1 text-xs text-muted">{{ item.atendimento.senha.servico.nome }}</p>{% endif %}
+      </article>
+      {% empty %}
+      <p class="text-muted">Sem balcões activos.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="cartao p-5">
+    <h2 class="rotulo">Hoje</h2>
+    <dl class="mt-3 divide-y divide-line">
+      <div class="flex items-baseline justify-between py-3"><dt class="text-muted">Senhas emitidas</dt><dd class="text-2xl font-bold tabular-nums">{{ total }}</dd></div>
+      <div class="flex items-baseline justify-between py-3"><dt class="text-muted">Em espera</dt><dd class="text-2xl font-bold tabular-nums">{{ em_espera }}</dd></div>
+      <div class="flex items-baseline justify-between py-3"><dt class="text-muted">Concluídas</dt><dd class="text-2xl font-bold tabular-nums">{{ concluidas }}</dd></div>
+      <div class="flex items-baseline justify-between py-3"><dt class="text-muted">Ausentes</dt><dd class="text-2xl font-bold tabular-nums">{{ ausentes }}</dd></div>
+      <div class="flex items-baseline justify-between py-3"><dt class="text-muted">Espera média</dt><dd class="text-2xl font-bold tabular-nums">{{ espera_media|default_if_none:"–" }}{% if espera_media is not None %} <span class="text-sm font-normal text-muted">min</span>{% endif %}</dd></div>
+    </dl>
+  </section>
+
+  <section class="cartao p-5 lg:col-span-3">
+    <h2 class="rotulo">Em espera ({{ em_espera }})</h2>
+    {% if proximas %}
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {% for s in proximas %}
+      <li class="bilhete" data-prio="{% if s.prioritaria %}1{% else %}0{% endif %}">
+        <span class="text-2xl font-bold tabular-nums">{{ s.codigo }}</span>
+        <span class="min-w-0 flex-1 leading-tight">
+          <span class="block text-xs text-muted">há {{ s.espera_min }} min</span>
+          {% if s.prioritaria %}<span class="block text-xs font-semibold">{{ s.get_prioridade_display }}</span>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if resto %}<p class="mt-3 text-sm text-muted">e mais {{ resto }} em espera.</p>{% endif %}
+    {% else %}
+    <p class="mt-4 text-muted">Sem senhas em espera.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

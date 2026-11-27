@@ -1,0 +1,29 @@
+{% extends "base_terminal.html" %}
+{% load static %}
+{% block title %}Painel de chamada{% endblock %}
+{% block largura %}max-w-none{% endblock %}
+
+{% block content %}
+<header class="flex flex-wrap items-center gap-4">
+  {% include "components/logo.html" with tamanho="56" %}
+  <div class="leading-tight">
+    <p class="rotulo">Atendimento</p>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">Painel de chamada</h1>
+  </div>
+  <div class="ml-auto flex items-center gap-4">
+    <p id="ligacao" class="tag" data-tom="perigo" hidden>Sem ligação ao servidor</p>
+    <button type="button" id="som" class="btn" aria-pressed="false">Activar som</button>
+    <p id="relogio" class="text-3xl font-bold tabular-nums sm:text-5xl">--:--</p>
+  </div>
+</header>
+
+<div id="painel-vivo" class="mt-6 flex-1"
+     hx-get="{% url 'painel_dados' %}" hx-trigger="every 3s" hx-swap="innerHTML">
+  {% include "painel_parcial.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/htmx.min.js' %}" defer></script>
+<script src="{% static 'js/chamada.js' %}?v=1" defer></script>
+{% endblock %}
