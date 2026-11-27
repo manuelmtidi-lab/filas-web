@@ -10,6 +10,10 @@ from .models import Atendimento, Balcao, Senha, Servico
 
 @login_required
 def inicio(request):
+    if hasattr(request.user, "perfil_utente"):
+        return redirect("utente")
+    if perfil_de(request) == "nenhum":
+        raise PermissionDenied
     agora = timezone.now()
     hoje = timezone.localdate()
     senhas = Senha.objects.filter(dia=hoje)
@@ -296,3 +300,78 @@ def painel_chamada(request):
 @never_cache
 def painel_chamada_dados(request):
     return render(request, "chamada_parcial.html", _contexto_painel())
+
+
+# ---------- Conta de utente (registo público; área só para utentes) ----------
+from django.conf import settings
+from django.contrib.auth import login
+from django.core.exceptions import PermissionDenied
+
+from . import utentes
+from .models import PerfilUtente, SenhaRemota
+from .perfis import perfil as perfil_de
+
+
+def utente_registo(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+    valores, erro = {}, None
+    if request.method == "POST":
+        valores = {c: request.POST.get(c, "") for c in ("nome", "email", "telefone", "bi")}
+        try:
+            if request.POST.get("password1", "") != request.POST.get("password2", ""):
+                raise utentes.ErroUtente("As palavras-passe não coincidem.")
+            novo = utentes.criar_utente(
+                valores["nome"], valores["email"], valores["telefone"], valores["bi"],
+                request.POST.get("password1", ""),
+            )
+        except utentes.ErroUtente as e:
+            erro = str(e)
+        else:
+            login(request, novo.user, backend=settings.AUTHENTICATION_BACKENDS[0])
+            return redirect("utente")
+    return render(request, "utente_registo.html", {"valores": valores, "erro": erro})
+
+
+def _utente(request):
+    try:
+        return request.user.perfil_utente
+    except PerfilUtente.DoesNotExist:
+        raise PermissionDenied
+
+
+@login_required
+def utente_area(request):
+    utente = _utente(request)
+    remotas = list(
+        SenhaRemota.objects.filter(utente=utente, senha__dia=timezone.localdate())
+        .select_related("senha", "senha__servico")
+        .order_by("-criada_em")
+    )
+    activas = [Senha.Estado.ESPERA] + list(fila.ESTADOS_ABERTOS)
+    contexto = {
+        "utente": utente,
+        "activa": next((r.senha for r in remotas if r.senha.estado in activas), None),
+        "historico": [r.senha for r in remotas],
+        "servicos": Servico.objects.filter(activo=True),
+        "restantes": max(utentes.MAX_POR_DIA - len(remotas), 0),
+        "abertura": utentes.ABERTURA,
+        "fecho": utentes.FECHO,
+    }
+    return render(request, "utente_area.html", contexto)
+
+
+@login_required
+@require_POST
+def utente_pedir(request):
+    utente = _utente(request)
+    try:
+        servico = Servico.objects.filter(activo=True).get(pk=int(request.POST.get("servico", "")))
+    except (ValueError, Servico.DoesNotExist):
+        raise Http404("Serviço inválido.")
+    try:
+        senha = utentes.emitir_para_utente(utente, servico)
+    except utentes.ErroUtente as erro:
+        messages.error(request, str(erro))
+        return redirect("utente")
+    return redirect("senha", pk=senha.pk)

@@ -1,0 +1,59 @@
+{% extends "base_terminal.html" %}
+{% block title %}A minha área{% endblock %}
+
+{% block content %}
+<header class="animar-entrada flex flex-wrap items-center gap-4">
+  {% include "components/logo.html" with tamanho="44" %}
+  <div class="leading-tight">
+    <p class="rotulo">Conta de utente</p>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Olá, {{ utente.nome|truncatewords:1 }}</h1>
+  </div>
+  <form method="post" action="{% url 'account_logout' %}" class="ml-auto">
+    {% csrf_token %}
+    <button class="btn">Sair</button>
+  </form>
+</header>
+
+{% if messages %}<div role="status" class="mt-6">{% for m in messages %}<p class="msg" data-tipo="{{ m.level_tag }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+
+{% if activa %}
+<section class="cartao animar-entrada mt-6 p-6 text-center">
+  <p class="rotulo">A sua senha</p>
+  <p class="mt-3 text-7xl font-bold tabular-nums">{{ activa.codigo }}</p>
+  <p class="mt-3"><span class="tag">{{ activa.get_estado_display }}</span></p>
+  <a href="{% url 'senha' activa.pk %}" class="btn btn-primario mt-6 inline-flex">Ver estado da senha</a>
+</section>
+{% else %}
+<section class="cartao animar-entrada mt-6 p-6">
+  <h2 class="text-xl font-bold">Pedir senha</h2>
+  <p class="mt-1 text-muted">Disponível das {{ abertura|time:"H:i" }} às {{ fecho|time:"H:i" }}. Ainda pode pedir {{ restantes }} hoje.</p>
+  {% if restantes %}
+  <div class="mt-5 grid gap-3">
+    {% for servico in servicos %}
+    <form method="post" action="{% url 'utente_pedir' %}">
+      {% csrf_token %}
+      <input type="hidden" name="servico" value="{{ servico.pk }}">
+      <button type="submit" class="min-h-16 w-full border border-accent bg-accent px-4 text-left text-lg font-bold text-accent-ink transition-opacity hover:opacity-90">{{ servico.nome }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="mt-4 text-muted">Atingiu o limite de senhas de hoje.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if historico %}
+<section class="cartao mt-6 p-5">
+  <h2 class="rotulo">As suas senhas de hoje</h2>
+  <ul class="mt-3 divide-y divide-line">
+    {% for s in historico %}
+    <li class="flex items-center justify-between py-2.5">
+      <span class="text-2xl font-bold tabular-nums">{{ s.codigo }}</span>
+      <span class="text-muted">{{ s.get_estado_display }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

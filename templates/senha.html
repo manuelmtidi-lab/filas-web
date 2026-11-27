@@ -27,16 +27,16 @@
 
 <div class="mx-auto mt-6 flex w-full max-w-md gap-3 print:hidden">
   <button type="button" onclick="window.print()" class="btn btn-primario flex-1">Imprimir</button>
-  <a href="{% url 'emitir' %}" class="btn flex-1">Nova senha</a>
+  {% if user.perfil_utente %}<a href="{% url 'utente' %}" class="btn flex-1">A minha área</a>{% else %}<a href="{% url 'emitir' %}" class="btn flex-1">Nova senha</a>{% endif %}
   {% if user.is_authenticated %}<a href="{% url 'inicio' %}" class="btn flex-1">Painel</a>{% endif %}
 </div>
-<p class="mt-4 text-center text-sm text-muted print:hidden">Volta ao início em <span id="contagem">30</span> s.</p>
+{% if not user.perfil_utente %}<p class="mt-4 text-center text-sm text-muted print:hidden">Volta ao início em <span id="contagem">30</span> s.</p>{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
   (function () {
-    var restante = 30, el = document.getElementById("contagem");
+    var restante = 30, el = document.getElementById("contagem"); if (!el) return;
     setInterval(function () {
       restante -= 1;
       if (el) el.textContent = restante;

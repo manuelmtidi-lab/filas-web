@@ -1,0 +1,44 @@
+{% extends "account/entrada_base.html" %}
+{% block title %}Conta de utente{% endblock %}
+{% block marca_titulo %}Peça a sua senha pelo telemóvel{% endblock %}
+{% block marca_texto %}Crie uma conta de utente, peça a senha de casa e acompanhe a sua vez. O número do BI é guardado de forma cifrada e serve só para evitar contas repetidas.{% endblock %}
+
+{% block corpo %}
+<h2 class="entra text-lg font-bold" style="--i: 2">Criar conta de utente</h2>
+{% if erro %}<p class="login-aviso entra mt-4" role="alert" style="--i: 3">{{ erro }}</p>{% endif %}
+
+<form method="post" action="{% url 'utente_registo' %}" class="entra mt-5 space-y-4" style="--i: 4">
+  {% csrf_token %}
+  <label class="block">
+    <span class="login-rotulo">Nome completo</span>
+    <input type="text" name="nome" value="{{ valores.nome }}" autocomplete="name" required autofocus class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+  </label>
+  <label class="block">
+    <span class="login-rotulo">Email</span>
+    <input type="email" name="email" value="{{ valores.email }}" autocomplete="email" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+  </label>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="login-rotulo">Telefone</span>
+      <input type="tel" name="telefone" value="{{ valores.telefone }}" autocomplete="tel" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+    </label>
+    <label class="block">
+      <span class="login-rotulo">Número do BI</span>
+      <input type="text" name="bi" value="{{ valores.bi }}" autocomplete="off" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm uppercase text-ink focus:border-accent focus:outline-none">
+    </label>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="login-rotulo">Palavra-passe</span>
+      <input type="password" name="password1" autocomplete="new-password" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+    </label>
+    <label class="block">
+      <span class="login-rotulo">Repetir</span>
+      <input type="password" name="password2" autocomplete="new-password" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+    </label>
+  </div>
+  <button type="submit" class="h-11 w-full bg-accent text-sm font-bold text-accent-ink transition-opacity hover:opacity-90">Criar conta</button>
+</form>
+
+<p class="entra mt-5 text-center text-sm text-muted" style="--i: 5">Já tem conta? <a href="{% url 'account_login' %}" class="font-semibold text-accent hover:underline">Entrar</a></p>
+{% endblock %}

@@ -153,3 +153,32 @@ def registar(utilizador, acao, descricao=""):
     if not getattr(utilizador, "is_authenticated", False):
         utilizador = None
     Actividade.objects.create(utilizador=utilizador, acao=acao[:40], descricao=descricao[:500])
+
+
+class PerfilUtente(models.Model):
+    """Conta de utente. O número do BI nunca é guardado em claro, só a versão cifrada (bi_hash)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="perfil_utente")
+    nome = models.CharField(max_length=120)
+    telefone = models.CharField(max_length=20)
+    bi_hash = models.CharField(max_length=64, unique=True, editable=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "utente"
+        verbose_name_plural = "utentes"
+
+    def __str__(self):
+        return self.nome
+
+
+class SenhaRemota(models.Model):
+    """Liga uma senha emitida pela conta de um utente a essa conta (serve para aplicar os limites)."""
+
+    senha = models.OneToOneField(Senha, on_delete=models.CASCADE, related_name="remota")
+    utente = models.ForeignKey(PerfilUtente, on_delete=models.CASCADE, related_name="senhas")
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "senha de utente"
+        verbose_name_plural = "senhas de utentes"

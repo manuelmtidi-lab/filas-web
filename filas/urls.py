@@ -3,6 +3,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("utente/", views.utente_area, name="utente"),
+    path("utente/registo/", views.utente_registo, name="utente_registo"),
+    path("utente/pedir/", views.utente_pedir, name="utente_pedir"),
     path("", views.inicio, name="inicio"),
     path("emitir/", views.emitir, name="emitir"),
     path("senha/<int:pk>/", views.senha_detalhe, name="senha"),
