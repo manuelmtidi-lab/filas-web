@@ -17,14 +17,15 @@ def _funcionario(utilizador):
 
 
 @transaction.atomic
-def emitir_senha(servico, prioridade=Senha.Prioridade.NORMAL, utilizador=None):
+def emitir_senha(servico, prioridade=Senha.Prioridade.NORMAL, utilizador=None, confirmada=True):
     """Emite a próxima senha do dia (a numeração recomeça em 1 todos os dias)."""
     Servico.objects.select_for_update().get(pk=servico.pk)  # evita números repetidos
     hoje = timezone.localdate()
     letra = "P" if prioridade != Senha.Prioridade.NORMAL else servico.sigla
     ultimo = Senha.objects.filter(servico=servico, dia=hoje, letra=letra).aggregate(m=Max("numero"))["m"] or 0
     senha = Senha.objects.create(
-        servico=servico, dia=hoje, letra=letra, numero=ultimo + 1, prioridade=prioridade
+        servico=servico, dia=hoje, letra=letra, numero=ultimo + 1, prioridade=prioridade,
+        prioridade_confirmada=confirmada,
     )
     registar(utilizador, "senha_emitida", senha.codigo)
     return senha
@@ -123,6 +124,26 @@ def concluir(atendimento, utilizador=None):
     atendimento.senha.estado = Senha.Estado.CONCLUIDA
     atendimento.senha.save(update_fields=["estado"])
     registar(utilizador, "atendimento_concluido", atendimento.senha.codigo)
+    return atendimento
+
+
+@transaction.atomic
+def confirmar_prioridade(atendimento, utilizador=None, manter=True):
+    """No balcão, o funcionário confere o documento: mantém a prioridade ou passa a senha a normal."""
+    atendimento = Atendimento.objects.select_for_update().select_related("senha").get(pk=atendimento.pk)
+    senha = atendimento.senha
+    if senha.estado not in ESTADOS_ABERTOS:
+        raise ErroFila("A senha já não está neste balcão.")
+    if senha.prioridade_confirmada:
+        raise ErroFila("A prioridade desta senha já foi decidida.")
+    senha.prioridade_confirmada = True
+    if manter:
+        senha.save(update_fields=["prioridade_confirmada"])
+        registar(utilizador, "prioridade_confirmada", senha.codigo)
+    else:
+        senha.prioridade = Senha.Prioridade.NORMAL
+        senha.save(update_fields=["prioridade", "prioridade_confirmada"])
+        registar(utilizador, "prioridade_reclassificada", f"{senha.codigo} passou a normal")
     return atendimento
 
 

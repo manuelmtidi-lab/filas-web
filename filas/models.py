@@ -63,6 +63,10 @@ class Senha(models.Model):
         max_length=3, blank=True, default="",
         help_text="Prefixo da senha: P nas prioritárias, a sigla do serviço nas restantes.",
     )
+    prioridade_confirmada = models.BooleanField(
+        default=True,
+        help_text="Falso quando a prioridade foi escolhida no terminal e ainda falta o funcionário confirmar.",
+    )
 
     class Meta:
         ordering = ["criada_em"]

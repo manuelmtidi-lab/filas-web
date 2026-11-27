@@ -61,7 +61,9 @@ def emitir(request):
         prioridade = request.POST.get("prioridade", Senha.Prioridade.NORMAL)
         if prioridade not in Senha.Prioridade.values:
             prioridade = Senha.Prioridade.NORMAL
-        senha = fila.emitir_senha(servico, prioridade, request.user)
+        senha = fila.emitir_senha(
+            servico, prioridade, request.user, confirmada=prioridade == Senha.Prioridade.NORMAL
+        )
         return redirect("senha", pk=senha.pk)
     return render(request, "emitir.html", {"servicos": servicos, "prioridades": Senha.Prioridade.choices})
 
@@ -187,6 +189,8 @@ def balcao_accao(request, numero):
                 "iniciar": fila.iniciar_atendimento,
                 "ausente": fila.marcar_ausente,
                 "concluir": fila.concluir,
+                "confirmar_prioridade": lambda a, u: fila.confirmar_prioridade(a, u, True),
+                "reclassificar": lambda a, u: fila.confirmar_prioridade(a, u, False),
             }
             if accao not in funcoes:
                 raise fila.ErroFila("Acção inválida.")
@@ -412,7 +416,7 @@ def prioridade_decidir(request, pk, accao):
     if accao not in ("validar", "recusar"):
         raise Http404("Acção inválida.")
     try:
-        utentes.decidir_pedido(pedido, request.user, accao == "validar")
+        utentes.decidir_pedido(pedido, request.user, accao == "validar", bi=request.POST.get("bi", ""))
         messages.success(request, "Pedido validado." if accao == "validar" else "Pedido recusado.")
     except utentes.ErroUtente as erro:
         messages.error(request, str(erro))

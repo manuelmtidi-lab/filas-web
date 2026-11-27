@@ -133,8 +133,14 @@ def pedir_prioridade(utente, categoria):
         raise ErroUtente("Já tem um pedido pendente. Apresente o documento num balcão.")
 
 
-def decidir_pedido(pedido, funcionario, aprovar, hoje=None):
-    """O funcionário valida ou recusa depois de ver o documento no balcão."""
+def decidir_pedido(pedido, funcionario, aprovar, hoje=None, bi=None):
+    """O funcionário valida ou recusa depois de ver o documento no balcão.
+
+    Para validar, escreve o número do BI do documento: confere-se com a versão cifrada da conta.
+    """
+    if aprovar and not (bi_valido(bi) and hmac.compare_digest(cifrar_bi(bi), pedido.utente.bi_hash)):
+        registar(funcionario, "prioridade_bi_recusado", f"pedido {pedido.pk}")
+        raise ErroUtente("O número do BI não corresponde à conta deste utente.")
     with transaction.atomic():
         pedido = PedidoPrioridade.objects.select_for_update().get(pk=pedido.pk)
         if pedido.estado != PedidoPrioridade.Estado.PENDENTE:

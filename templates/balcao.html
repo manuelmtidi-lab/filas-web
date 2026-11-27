@@ -20,6 +20,17 @@
         {% else %}<span class="tag">Em atendimento</span>{% endif %}
         {% if atendimento.senha.prioritaria %}<span class="tag" data-tom="ok">{{ atendimento.senha.get_prioridade_display }}</span>{% endif %}
       </p>
+      {% if atendimento.senha.prioritaria and not atendimento.senha.prioridade_confirmada %}
+      <div class="mx-auto mt-6 max-w-xl border border-line bg-surface-2 p-4 text-left">
+        <p class="font-bold">Prioridade a confirmar</p>
+        <p class="mt-1 text-sm text-muted">Pedida no terminal ({{ atendimento.senha.get_prioridade_display }}). Confira o documento do utente.</p>
+        <form method="post" action="{% url 'balcao_accao' balcao.numero %}" class="mt-3 flex flex-wrap gap-3">
+          {% csrf_token %}
+          <button name="accao" value="confirmar_prioridade" class="btn btn-primario">Confirmar prioridade</button>
+          <button name="accao" value="reclassificar" class="btn">Passar a normal</button>
+        </form>
+      </div>
+      {% endif %}
       <form method="post" action="{% url 'balcao_accao' balcao.numero %}" class="mt-8 flex flex-wrap justify-center gap-3">
         {% csrf_token %}
         {% if atendimento.senha.estado == "chamada" %}

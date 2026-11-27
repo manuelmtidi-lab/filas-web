@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from filas import utentes
 from filas.models import PedidoPrioridade, Senha
+from filas.test_utentes import BI
 from filas.test_utentes_vistas import BaseVistasUtente
 
 
@@ -35,7 +36,7 @@ class ValidacaoTest(BaseVistasUtente):
         self.pedido = utentes.pedir_prioridade(self.utente, Senha.Prioridade.GRAVIDA)
 
     def decidir(self, accao):
-        return self.client.post(reverse("prioridade_decidir", args=[self.pedido.pk, accao]))
+        return self.client.post(reverse("prioridade_decidir", args=[self.pedido.pk, accao]), {"bi": BI})
 
     def estado(self):
         self.pedido.refresh_from_db()
@@ -81,7 +82,7 @@ class ValidacaoTest(BaseVistasUtente):
 class SenhaPrioritariaTest(BaseVistasUtente):
     def validar(self):
         pedido = utentes.pedir_prioridade(self.utente, Senha.Prioridade.IDOSO)
-        utentes.decidir_pedido(pedido, self.funcionario, True)
+        utentes.decidir_pedido(pedido, self.funcionario, True, bi=BI)
 
     def test_com_prioridade_validada_a_senha_e_prioritaria(self):
         self.validar()

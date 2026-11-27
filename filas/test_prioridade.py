@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from filas import fila, utentes
 from filas.models import PedidoPrioridade, Senha
-from filas.test_utentes import BaseUtentes
+from filas.test_utentes import BI, BaseUtentes
 from filas.utentes import ErroUtente
 
 
@@ -17,9 +17,9 @@ class PrioridadeTest(BaseUtentes):
         )
         self.utente = self.criar()
 
-    def validar(self, utente, categoria=Senha.Prioridade.IDOSO):
+    def validar(self, utente, categoria=Senha.Prioridade.IDOSO, bi=BI):
         pedido = utentes.pedir_prioridade(utente, categoria)
-        return utentes.decidir_pedido(pedido, self.funcionario, True)
+        return utentes.decidir_pedido(pedido, self.funcionario, True, bi=bi)
 
     def test_pedido_fica_pendente(self):
         pedido = utentes.pedir_prioridade(self.utente, Senha.Prioridade.IDOSO)
@@ -58,7 +58,7 @@ class PrioridadeTest(BaseUtentes):
     def test_validade_depende_da_categoria(self):
         outra = self.criar(nome="Rui Manuel Costa", email="rui@teste.ao", bi="000777777LA041")
         idoso = self.validar(self.utente, Senha.Prioridade.IDOSO)
-        gravida = self.validar(outra, Senha.Prioridade.GRAVIDA)
+        gravida = self.validar(outra, Senha.Prioridade.GRAVIDA, bi="000777777LA041")
         hoje = timezone.localdate()
         self.assertEqual(idoso.valido_ate, hoje + timedelta(days=utentes.VALIDADE_DIAS))
         self.assertEqual(gravida.valido_ate, hoje + timedelta(days=utentes.VALIDADE_GRAVIDA_DIAS))
@@ -73,7 +73,7 @@ class PrioridadeTest(BaseUtentes):
 
     def test_pedido_so_se_decide_uma_vez(self):
         pedido = utentes.pedir_prioridade(self.utente, Senha.Prioridade.IDOSO)
-        utentes.decidir_pedido(pedido, self.funcionario, True)
+        utentes.decidir_pedido(pedido, self.funcionario, True, bi=BI)
         with self.assertRaises(ErroUtente):
             utentes.decidir_pedido(pedido, self.funcionario, False)
 
