@@ -13,11 +13,18 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from . import fila
-from .models import PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, registar
+from .models import PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, parametro, registar
 
 MAX_POR_DIA = 2
 ABERTURA = time(8, 0)
 FECHO = time(15, 0)
+
+
+def dentro_do_horario(agora):
+    """Verdadeiro dentro do horário, ou sempre que o administrador ligar o modo fora de horário."""
+    if parametro("fora_de_horario"):
+        return True
+    return ABERTURA <= agora.time() <= FECHO
 
 
 class ErroUtente(Exception):
@@ -81,7 +88,7 @@ def emitir_para_utente(utente, servico, prioritaria=False, agora=None):
         if vigente is None:
             raise ErroUtente("Não tem prioridade validada.")
         prioridade = vigente.categoria
-    if not (ABERTURA <= agora.time() <= FECHO):
+    if not dentro_do_horario(agora):
         raise ErroUtente(
             f"Só é possível pedir senha entre as {ABERTURA:%H:%M} e as {FECHO:%H:%M}."
         )

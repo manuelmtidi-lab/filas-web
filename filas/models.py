@@ -113,6 +113,7 @@ class Atendimento(models.Model):
 PARAMETROS_PADRAO = {
     "janela_media_movel": (20, "Número de atendimentos usados na média móvel."),
     "alternancia": (3, "Depois de N senhas prioritárias seguidas, chama-se uma normal."),
+    "fora_de_horario": (0, "1 = aceita pedidos de senha fora do horário (só o administrador altera)."),
 }
 
 

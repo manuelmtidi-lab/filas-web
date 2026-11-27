@@ -4,8 +4,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from . import fila
-from .perfis import ATENDER, SUPERVISIONAR, exigir
-from .models import Atendimento, Balcao, Senha, Servico
+from .perfis import ATENDER, GERIR, SUPERVISIONAR, exigir
+from .models import PARAMETROS_PADRAO, Atendimento, Balcao, Parametro, Senha, Servico, parametro, registar
 
 
 @login_required
@@ -208,7 +208,7 @@ def _media(valores):
 
 @exigir(*SUPERVISIONAR)
 def supervisor(request):
-    return render(request, "supervisor.html")
+    return render(request, "supervisor.html", {"fora_de_horario": bool(parametro("fora_de_horario"))})
 
 
 @exigir(*SUPERVISIONAR)
@@ -357,6 +357,7 @@ def utente_area(request):
         "restantes": max(utentes.MAX_POR_DIA - len(remotas), 0),
         "abertura": utentes.ABERTURA,
         "fecho": utentes.FECHO,
+        "fora_de_horario": bool(parametro("fora_de_horario")),
         "vigente": utentes.prioridade_vigente(utente),
         "pendente": utente.pedidos_prioridade.filter(estado=PedidoPrioridade.Estado.PENDENTE).first(),
         "categorias": PedidoPrioridade._meta.get_field("categoria").choices,
@@ -416,3 +417,17 @@ def prioridade_decidir(request, pk, accao):
     except utentes.ErroUtente as erro:
         messages.error(request, str(erro))
     return redirect("prioridades")
+
+
+# ---------- Modo fora de horário (só o administrador) ----------
+@exigir(*GERIR)
+@require_POST
+def modo_fora_horario(request):
+    ligar = request.POST.get("estado") == "ligar"
+    Parametro.objects.update_or_create(
+        chave="fora_de_horario",
+        defaults={"valor": 1 if ligar else 0, "descricao": PARAMETROS_PADRAO["fora_de_horario"][1]},
+    )
+    registar(request.user, "modo_fora_horario", "ligado" if ligar else "desligado")
+    messages.success(request, "Modo fora de horário ligado." if ligar else "Modo fora de horário desligado.")
+    return redirect("supervisor")

@@ -9,6 +9,20 @@
   <p class="mt-1 text-muted">Afluência, tempos de espera e comparação entre prioritários e normais.</p>
 </header>
 
+{% if perfil_actual == "administrador" %}
+<section class="cartao animar-entrada mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
+  <div>
+    <h2 class="rotulo">Modo fora de horário</h2>
+    <p class="mt-1 text-sm text-muted">{% if fora_de_horario %}Ligado: os utentes podem pedir senha a qualquer hora.{% else %}Desligado: os utentes só pedem senha das 08:00 às 15:00.{% endif %}</p>
+  </div>
+  <form method="post" action="{% url 'modo_horario' %}">
+    {% csrf_token %}
+    <input type="hidden" name="estado" value="{% if fora_de_horario %}desligar{% else %}ligar{% endif %}">
+    <button type="submit" class="btn {% if not fora_de_horario %}btn-primario{% endif %}">{% if fora_de_horario %}Desligar{% else %}Ligar{% endif %}</button>
+  </form>
+</section>
+{% endif %}
+
 <section class="mt-8 grid grid-cols-2 gap-4 xl:grid-cols-5" id="resumo"></section>
 
 <section class="mt-4 grid gap-4 lg:grid-cols-2">

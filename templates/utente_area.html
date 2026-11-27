@@ -15,6 +15,7 @@
 </header>
 
 {% if messages %}<div role="status" class="mt-6">{% for m in messages %}<p class="msg" data-tipo="{{ m.level_tag }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+{% if fora_de_horario %}<p class="msg mt-6" data-tipo="info">Modo fora de horário ligado pelo administrador.</p>{% endif %}
 
 {% if activa %}
 <section class="cartao animar-entrada mt-6 p-6 text-center">
