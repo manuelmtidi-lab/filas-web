@@ -289,10 +289,10 @@ def _contexto_painel():
 
 
 @never_cache
-def painel(request):
-    return render(request, "painel.html", _contexto_painel())
+def painel_chamada(request):
+    return render(request, "chamada.html", _contexto_painel())
 
 
 @never_cache
-def painel_dados(request):
-    return render(request, "painel_parcial.html", _contexto_painel())
+def painel_chamada_dados(request):
+    return render(request, "chamada_parcial.html", _contexto_painel())
