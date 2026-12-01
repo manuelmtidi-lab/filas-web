@@ -13,6 +13,7 @@
 </header>
 
 <div class="mt-8 grid gap-6">
+  {% if erro %}<p class="cartao p-5 font-bold" role="alert">{{ erro }}</p>{% endif %}
   {% for servico in servicos %}
   <form method="post" class="cartao animar-entrada p-5 sm:p-6" style="animation-delay: {{ forloop.counter0|add:1 }}00ms">
     {% csrf_token %}
