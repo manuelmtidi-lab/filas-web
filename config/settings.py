@@ -5,6 +5,10 @@ from decouple import Csv, config
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config("SECRET_KEY")
+# Chave só para o HMAC dos documentos. Se não for definida usa a SECRET_KEY, e assim os valores já
+# guardados continuam a coincidir. Depois de a definires não a mudes: os documentos guardados deixam
+# de coincidir e as contas existentes deixam de ser reconhecidas pelo número.
+BI_HMAC_KEY = config("BI_HMAC_KEY", default=SECRET_KEY)
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 SITE_URL = config("SITE_URL", default="")  # endereço usado nos links dos emails
