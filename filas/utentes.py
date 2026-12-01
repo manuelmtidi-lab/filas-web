@@ -40,8 +40,8 @@ def bi_valido(valor):
 
 
 def cifrar_bi(valor):
-    """Cifra o BI com uma chave secreta do servidor. Não se consegue voltar ao número original."""
-    return hmac.new(settings.SECRET_KEY.encode(), normalizar_bi(valor).encode(), hashlib.sha256).hexdigest()
+    """Calcula o HMAC-SHA256 do BI com a chave BI_HMAC_KEY. Não se consegue voltar ao número original."""
+    return hmac.new(settings.BI_HMAC_KEY.encode(), normalizar_bi(valor).encode(), hashlib.sha256).hexdigest()
 
 
 TIPOS_VALIDOS = {valor for valor, _ in TIPOS_DOCUMENTO}
@@ -52,7 +52,7 @@ def cifrar_documento(tipo, numero):
     if tipo == "bi":
         return cifrar_bi(numero)
     texto = f"{tipo}:{normalizar_bi(numero)}"
-    return hmac.new(settings.SECRET_KEY.encode(), texto.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(settings.BI_HMAC_KEY.encode(), texto.encode(), hashlib.sha256).hexdigest()
 
 
 def documento_valido(tipo, numero):
