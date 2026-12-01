@@ -1,0 +1,282 @@
+{% load tailwind_cli static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filas · Emissão do Bilhete de Identidade</title>
+  <meta name="description" content="Peça a sua senha, veja quantas pessoas estão à sua frente e receba um aviso quando for chamado.">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tema");
+        document.documentElement.classList.toggle("dark", t ? t === "dark" : true);
+      } catch (e) {}
+    })();
+  </script>
+  {% tailwind_css %}
+  <link rel="stylesheet" href="{% static 'css/efeitos.css' %}">
+  <link rel="stylesheet" href="{% static 'css/crud.css' %}">
+  <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/inicio.css' %}?v=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
+</head>
+<body class="ini-corpo">
+  <a href="#conteudo" class="ini-salto">Saltar para o conteúdo</a>
+
+  <header class="ini-topo ini-wrap">
+    <a href="{% url 'inicio' %}" class="ini-marca" aria-label="Filas, página inicial">
+      {% include "components/logo.html" with tamanho="36" %}
+      <span>Filas</span>
+    </a>
+    <nav class="ini-nav" aria-label="Secções da página">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#reparticao">Na repartição</a>
+      <a href="#perguntas">Perguntas</a>
+      <a href="#contactos">Contactos</a>
+    </nav>
+    <div class="ini-acoes">
+      {% if user.is_authenticated %}
+        <a href="{% url 'inicio' %}" class="btn btn-primario">A minha área</a>
+      {% else %}
+        <a href="{% url 'account_login' %}" class="btn">Entrar</a>
+        <a href="{% url 'utente_registo' %}" class="btn btn-primario">Criar conta</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <div class="ini-wrap ini-heroi">
+      <div>
+        <h1>Saiba quando chega a sua vez.</h1>
+        <p class="ini-lead">Atendimento para a emissão do Bilhete de Identidade. Peça a senha com a sua conta, veja quantas pessoas estão à sua frente e receba um email quando for chamado.</p>
+        <div class="ini-cta">
+          {% if user.is_authenticated %}
+            <a href="{% url 'inicio' %}" class="btn btn-primario">A minha área</a>
+          {% else %}
+            <a href="{% url 'utente_registo' %}" class="btn btn-primario">Criar conta</a>
+          {% endif %}
+          <a href="#reparticao" class="ini-cta-texto">Estou na repartição</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="ini-saida">
+          <div class="ini-fenda" aria-hidden="true"></div>
+          <div class="ini-guia">
+            <div class="ini-senha" role="img" aria-label="Exemplo de senha: B047, seis pessoas à frente, espera estimada de cerca de 25 minutos">
+              <div class="ini-senha-topo">
+                <p class="ini-senha-servico">Emissão do Bilhete de Identidade</p>
+                <p class="ini-senha-codigo">B047</p>
+              </div>
+              <div class="ini-senha-base">
+                <dl>
+                  <div><dt>Hora de chegada</dt><dd>09:15</dd></div>
+                  <div><dt>Pessoas à frente</dt><dd>6</dd></div>
+                  <div class="largo"><dt>Espera estimada</dt><dd>cerca de 25 min</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="ini-legenda">Exemplo da senha que recebe.</p>
+      </div>
+    </div>
+
+    <section class="ini-agora" aria-label="Estado actual da fila">
+      <div class="ini-wrap ini-agora-in">
+        <p class="ini-agora-titulo"><span class="ini-ponto" id="ag-ponto" aria-hidden="true"></span>Agora na repartição</p>
+        <p class="ini-agora-item" id="ag-chamada" aria-live="polite">A carregar…</p>
+        <p class="ini-agora-item" id="ag-espera"></p>
+        <a class="ini-agora-link" href="{% url 'painel' %}">Abrir o painel de chamada</a>
+      </div>
+    </section>
+
+    <section class="ini-sec" id="como-funciona">
+      <div class="ini-wrap ini-split">
+        <header>
+          <h2>Da conta ao balcão</h2>
+          <p>Quatro passos. Os três primeiros fazem-se no telemóvel ou no computador.</p>
+        </header>
+        <ol class="ini-passos">
+          <li class="ini-passo">
+            <span class="ini-num" aria-hidden="true">1</span>
+            <div>
+              <h3>Crie a sua conta</h3>
+              <p>Escolha o documento de identificação: certidão de nascimento, cédula pessoal, Bilhete de Identidade, passaporte ou outro. Depois confirme o email no link que lhe enviamos.</p>
+            </div>
+          </li>
+          <li class="ini-passo">
+            <span class="ini-num" aria-hidden="true">2</span>
+            <div>
+              <h3>Peça a senha</h3>
+              <p>Faça-o entre as {{ abertura|time:"H:i" }} e as {{ fecho|time:"H:i" }}. Pode ter uma senha activa de cada vez e, no máximo, duas por dia.</p>
+            </div>
+          </li>
+          <li class="ini-passo">
+            <span class="ini-num" aria-hidden="true">3</span>
+            <div>
+              <h3>Acompanhe a fila</h3>
+              <p>Veja quantas pessoas estão à sua frente e a espera estimada. Enviamos um email quando a senha é emitida, quando faltam poucas pessoas e quando é chamado.</p>
+            </div>
+          </li>
+          <li class="ini-passo">
+            <span class="ini-num" aria-hidden="true">4</span>
+            <div>
+              <h3>Dirija-se ao balcão</h3>
+              <p>Quando o seu código aparecer no painel de chamada, vá ao balcão indicado. Leve o documento de identificação.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="ini-sec ini-faixa" id="reparticao">
+      <div class="ini-wrap ini-split">
+        <header>
+          <h2>Está na repartição e não tem conta?</h2>
+        </header>
+        <p class="ini-texto">Use o <strong>terminal da sala de espera</strong>. Toque no tipo de atendimento, receba a senha impressa e espere que o seu código apareça no painel de chamada. Não precisa de conta nem de telemóvel.</p>
+      </div>
+    </section>
+
+    <section class="ini-sec">
+      <div class="ini-wrap ini-split">
+        <header>
+          <h2>Atendimento prioritário</h2>
+          <ul class="ini-quem">
+            <li>Idosos</li>
+            <li>Grávidas</li>
+            <li>Pessoas com deficiência</li>
+          </ul>
+        </header>
+        <div class="ini-vias">
+          <article class="ini-via">
+            <h3>Com conta</h3>
+            <p>Peça a prioridade na sua área. Um funcionário valida o pedido no balcão, conferindo o documento. Depois de validada, fica activa durante 12 meses (9 meses no caso de gravidez).</p>
+          </article>
+          <article class="ini-via">
+            <h3>No terminal</h3>
+            <p>Escolha a opção de prioridade ao retirar a senha. O funcionário confirma-a no balcão e, se não a puder confirmar, a senha passa a normal.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ini-sec ini-faixa" id="perguntas">
+      <div class="ini-wrap ini-split">
+        <header>
+          <h2>Perguntas frequentes</h2>
+        </header>
+        <div class="ini-faq">
+          <details>
+            <summary>Não tenho Bilhete de Identidade. Posso criar conta?</summary>
+            <p>Sim. Pode usar a certidão de nascimento, a cédula pessoal, o passaporte ou outro documento de identificação.</p>
+          </details>
+          <details>
+            <summary>Não recebi o email de confirmação.</summary>
+            <p>Veja a pasta de spam. Na sua área pode carregar em “Enviar outra vez”, no máximo uma vez por minuto. Sem confirmar o email, não é possível pedir senha.</p>
+          </details>
+          <details>
+            <summary>E se eu não estiver quando me chamarem?</summary>
+            <p>O funcionário pode repetir a chamada e, se não aparecer, marca a senha como ausente. Nesse caso poderá ter de pedir uma nova senha, dentro do limite diário.</p>
+          </details>
+          <details>
+            <summary>Posso pedir senha fora do horário?</summary>
+            <p>O horário de atendimento é das {{ abertura|time:"H:i" }} às {{ fecho|time:"H:i" }}. Fora dele, o pedido só é possível quando o administrador o permitir.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="ini-sec" id="contactos">
+      <div class="ini-wrap ini-duo">
+        <div>
+          <h2>Os seus dados</h2>
+          <ul class="ini-fatos">
+            <li>A senha não leva o seu nome nem o número do documento.</li>
+            <li>O número do documento é guardado cifrado e serve apenas para confirmar a sua identidade.</li>
+            <li>Os emails só indicam o código da senha, o serviço e o balcão.</li>
+          </ul>
+          <p class="ini-nota">O tratamento de dados segue a Lei n.º 22/11 (Lei da Protecção de Dados Pessoais).</p>
+        </div>
+        <div>
+          <h2>Precisa de ajuda?</h2>
+          {% if contacto_email or contacto_telefone or contacto_horario %}
+          <dl class="ini-contactos">
+            {% if contacto_email %}<div class="ini-contacto"><dt>Email</dt><dd><a href="mailto:{{ contacto_email }}">{{ contacto_email }}</a></dd></div>{% endif %}
+            {% if contacto_telefone %}<div class="ini-contacto"><dt>Telefone</dt><dd><a href="tel:{{ contacto_telefone }}">{{ contacto_telefone }}</a></dd></div>{% endif %}
+            {% if contacto_horario %}<div class="ini-contacto"><dt>Horário do apoio</dt><dd>{{ contacto_horario }}</dd></div>{% endif %}
+          </dl>
+          {% else %}
+          <p class="ini-nota">Em caso de dúvida, fale com um funcionário no balcão.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ini-rodape">
+    <div class="ini-wrap ini-rodape-in">
+      <span class="ini-itcl"><img src="{% static 'img/itcl.png' %}" alt="Instituto Técnico Comercial de Luanda" width="357" height="120"></span>
+      <p>Prova de Aptidão Profissional do curso de Informática de Gestão, 2026/2027. Desenvolvido pela turma CTI do Instituto Técnico Comercial de Luanda, sob a orientação do Professor Eugénio Monteiro.</p>
+      <nav aria-label="Ligações do rodapé">
+        <a href="{% url 'painel' %}">Painel de chamada</a>
+        <a href="{% url 'emitir' %}">Terminal de senhas</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var URL_DADOS = "{% url 'painel_dados' %}";
+    var chamada = document.getElementById("ag-chamada");
+    var espera = document.getElementById("ag-espera");
+    var ponto = document.getElementById("ag-ponto");
+
+    function criar(tag, classe, texto) {
+      var e = document.createElement(tag);
+      if (classe) e.className = classe;
+      e.textContent = texto;
+      return e;
+    }
+
+    function mostrar(d) {
+      chamada.textContent = "";
+      if (d.chamada) {
+        chamada.appendChild(document.createTextNode("A chamar "));
+        chamada.appendChild(criar("span", "ini-codigo", d.chamada.codigo));
+        chamada.appendChild(document.createTextNode(" no balcão " + d.chamada.balcao));
+      } else {
+        chamada.textContent = "Ainda sem chamadas hoje";
+      }
+      var n = d.em_espera || 0;
+      espera.textContent = "";
+      espera.appendChild(criar("strong", "", String(n)));
+      espera.appendChild(document.createTextNode(n === 1 ? " pessoa em espera" : " pessoas em espera"));
+      ponto.removeAttribute("data-off");
+    }
+
+    function falhou() {
+      chamada.textContent = "Sem ligação ao painel neste momento";
+      espera.textContent = "";
+      ponto.setAttribute("data-off", "1");
+    }
+
+    function buscar() {
+      if (document.hidden) return;
+      fetch(URL_DADOS, { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+        .then(mostrar)
+        .catch(falhou);
+    }
+
+    buscar();
+    setInterval(buscar, 5000);
+    document.addEventListener("visibilitychange", buscar);
+  })();
+  </script>
+</body>
+</html>

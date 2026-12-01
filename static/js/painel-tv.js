@@ -44,20 +44,76 @@
     botao.setAttribute("aria-pressed", somActivo ? "true" : "false");
   }
 
+  /* ---- som e voz: funciona só depois de um toque no ecrã (regra dos browsers) ---- */
+  var contexto = null;
+  var libertado = false;
+  var vozes = [];
+  var vozPt = null;
+  var guardadas = [];
+  var temFala = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+  var estadoVoz = document.getElementById("estado-voz");
+
+  function escolherVoz() {
+    if (!temFala) return;
+    vozes = window.speechSynthesis.getVoices() || [];
+    vozPt = null;
+    var preferidas = ["pt-pt", "pt-ao", "pt-br", "pt"];
+    for (var i = 0; i < preferidas.length && !vozPt; i++) {
+      for (var j = 0; j < vozes.length; j++) {
+        var lingua = (vozes[j].lang || "").toLowerCase().replace("_", "-");
+        if (lingua.indexOf(preferidas[i]) === 0) { vozPt = vozes[j]; break; }
+      }
+    }
+    mostrarEstado();
+  }
+
+  function mostrarEstado() {
+    if (!estadoVoz) return;
+    var t = "";
+    if (somActivo) {
+      if (!libertado) t = "Toque no ecrã para activar o som";
+      else if (!temFala) t = "Sem voz neste aparelho: só sinal sonoro";
+      else if (vozes.length && !vozPt) t = "Sem voz em português: só sinal sonoro";
+      else t = "Voz activa" + (vozPt ? ": " + vozPt.name : "");
+    }
+    estadoVoz.textContent = t;
+    estadoVoz.hidden = !t;
+  }
+
+  function desbloquear() {
+    if (libertado) return;
+    libertado = true;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        contexto = contexto || new Ctx();
+        if (contexto.state === "suspended") contexto.resume();
+      }
+    } catch (e) {}
+    try {
+      if (temFala) {
+        var mudo = new SpeechSynthesisUtterance(" ");
+        mudo.volume = 0;
+        window.speechSynthesis.speak(mudo);
+      }
+    } catch (e) {}
+    mostrarEstado();
+  }
+
   function bip() {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      audio = audio || new Ctx();
-      if (audio.state === "suspended") audio.resume();
-      var t0 = audio.currentTime;
+      contexto = contexto || new Ctx();
+      if (contexto.state === "suspended") contexto.resume();
+      var t0 = contexto.currentTime;
       [660, 880].forEach(function (freq, i) {
-        var osc = audio.createOscillator();
-        var ganho = audio.createGain();
+        var osc = contexto.createOscillator();
+        var ganho = contexto.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
         osc.connect(ganho);
-        ganho.connect(audio.destination);
+        ganho.connect(contexto.destination);
         var ini = t0 + i * 0.22;
         ganho.gain.setValueAtTime(0.0001, ini);
         ganho.gain.exponentialRampToValueAtTime(0.25, ini + 0.03);
@@ -69,22 +125,45 @@
   }
 
   function falar(texto) {
+    if (!temFala) return;
+    if (vozes.length && !vozPt) return;
     try {
-      if (!("speechSynthesis" in window)) return;
+      var s = window.speechSynthesis;
+      if (guardadas.length > 3) { s.cancel(); guardadas = []; }
       var fala = new SpeechSynthesisUtterance(texto);
-      fala.lang = "pt-PT";
+      fala.lang = vozPt ? vozPt.lang : "pt-PT";
+      if (vozPt) fala.voice = vozPt;
       fala.rate = 0.9;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(fala);
+      fala.volume = 1;
+      guardadas.push(fala);
+      fala.onend = fala.onerror = function () {
+        var i = guardadas.indexOf(fala);
+        if (i >= 0) guardadas.splice(i, 1);
+      };
+      window.setTimeout(function () {
+        s.speak(fala);
+        if (s.paused) s.resume();
+      }, 150);
     } catch (e) {}
   }
 
   function anunciar(c) {
     if (!somActivo) return;
+    if (!libertado) { mostrarEstado(); return; }
     bip();
     var texto = "Senha " + c.codigo.charAt(0) + " " + parseInt(c.codigo.slice(1), 10) + ", balcão " + c.balcao;
     window.setTimeout(function () { falar(texto); }, 500);
   }
+
+  ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, desbloquear, true);
+  });
+  if (temFala) {
+    escolherVoz();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", escolherVoz);
+    else window.speechSynthesis.onvoiceschanged = escolherVoz;
+  }
+  mostrarEstado();
 
   function piscar(el) {
     el.classList.remove("chamando");
@@ -167,7 +246,12 @@
       somActivo = !somActivo;
       try { localStorage.setItem("painel_som", somActivo ? "1" : "0"); } catch (e) {}
       pintarBotao();
-      if (somActivo) bip();
+      desbloquear();
+      mostrarEstado();
+      if (somActivo) {
+        bip();
+        window.setTimeout(function () { falar("Som activado"); }, 400);
+      }
     });
   }
 

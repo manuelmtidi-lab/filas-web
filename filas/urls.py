@@ -12,6 +12,7 @@ urlpatterns = [
     path("utente/confirmar/<str:token>/", views.utente_confirmar, name="utente_confirmar"),
     path("utente/pedir/", views.utente_pedir, name="utente_pedir"),
     path("", views.inicio, name="inicio"),
+    path("ajuda/", views.pagina_inicial, name="ajuda"),
     path("emitir/", views.emitir, name="emitir"),
     path("senha/<int:pk>/", views.senha_detalhe, name="senha"),
     path("painel/", views.painel, name="painel"),

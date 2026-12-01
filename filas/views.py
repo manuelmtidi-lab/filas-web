@@ -8,8 +8,14 @@ from .perfis import ATENDER, GERIR, SUPERVISIONAR, exigir
 from .models import PARAMETROS_PADRAO, Atendimento, Balcao, Parametro, Senha, Servico, parametro, registar
 
 
-@login_required
 def inicio(request):
+    if not request.user.is_authenticated:
+        return pagina_inicial(request)
+    return _inicio_autenticado(request)
+
+
+@login_required
+def _inicio_autenticado(request):
     if hasattr(request.user, "perfil_utente"):
         return redirect("utente")
     if perfil_de(request) == "nenhum":
@@ -490,7 +496,9 @@ from .models import TIPOS_DOCUMENTO
 
 
 def _enviar_confirmacao(request, utente):
-    link = request.build_absolute_uri(reverse("utente_confirmar", args=[confirmacao.gerar_token(utente)]))
+    caminho = reverse("utente_confirmar", args=[confirmacao.gerar_token(utente)])
+    from django.conf import settings as _conf
+    link = (_conf.SITE_URL.rstrip("/") + caminho) if _conf.SITE_URL else request.build_absolute_uri(caminho)
     return confirmacao.enviar(utente, link)
 
 
@@ -522,3 +530,16 @@ def utente_reenviar_confirmacao(request):
     else:
         messages.error(request, "Não foi possível enviar o email. Tente mais tarde.")
     return redirect("utente")
+
+
+# ---------- Página inicial pública (como usar o sistema e contactos) ----------
+def pagina_inicial(request):
+    from django.conf import settings as conf
+
+    return render(request, "pagina_inicial.html", {
+        "abertura": utentes.ABERTURA,
+        "fecho": utentes.FECHO,
+        "contacto_email": conf.CONTACTO_EMAIL,
+        "contacto_telefone": conf.CONTACTO_TELEFONE,
+        "contacto_horario": conf.CONTACTO_HORARIO,
+    })

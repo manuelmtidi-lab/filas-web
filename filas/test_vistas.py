@@ -83,7 +83,7 @@ class PaginasPublicasTest(BaseVistas):
 
 class PermissoesTest(BaseVistas):
     def test_anonimo_vai_para_o_login(self):
-        for nome in ("inicio", "balcoes", "supervisor", "supervisor_dados"):
+        for nome in ("balcoes", "supervisor", "supervisor_dados"):
             resposta = self.client.get(reverse(nome))
             self.assertEqual(resposta.status_code, 302, nome)
             self.assertIn("login", resposta["Location"], nome)

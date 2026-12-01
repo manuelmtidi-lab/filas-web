@@ -12,6 +12,7 @@
   </div>
   <div class="ml-auto flex items-center gap-4">
     <p id="ligacao" class="tag" data-tom="perigo" hidden>Sem ligação ao servidor</p>
+    <p id="estado-voz" class="tag" data-tom="aviso" hidden></p>
     <button type="button" id="som" class="btn" aria-pressed="false">Activar som</button>
     <p id="relogio" class="text-3xl font-bold tabular-nums sm:text-5xl">--:--</p>
   </div>
@@ -54,5 +55,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/painel-tv.js' %}?v=1" defer></script>
+<script src="{% static 'js/painel-tv.js' %}?v=2" defer></script>
 {% endblock %}

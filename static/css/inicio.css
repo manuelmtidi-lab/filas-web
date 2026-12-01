@@ -1,0 +1,227 @@
+/* Página inicial pública. Só usa os nomes do tema (--c-*), por isso acompanha o modo claro e escuro.
+   Este ficheiro não passa pelo Tailwind. */
+
+.ini-corpo {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+.ini-corpo a:not(.btn) { color: inherit; text-decoration: none; }
+
+.ini-wrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.ini-salto {
+  position: absolute; left: .75rem; top: -4rem; z-index: 20;
+  padding: .6rem 1rem; background: var(--c-accent); color: var(--c-accent-ink); font-weight: 700;
+}
+.ini-salto:focus { top: .75rem; }
+
+/* ---------- Topo ---------- */
+.ini-topo {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding-block: 1.25rem;
+}
+.ini-marca { display: inline-flex; align-items: center; gap: .7rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.ini-nav { display: none; margin-left: auto; gap: 1.75rem; }
+.ini-nav a { font-size: .9375rem; font-weight: 500; color: var(--c-muted); transition: color .15s; }
+.ini-nav a:hover { color: var(--c-ink); }
+.ini-acoes { display: flex; gap: .6rem; margin-left: auto; }
+.ini-acoes .btn { height: 2.5rem; }
+.ini-acoes .btn:not(.btn-primario) { color: var(--c-ink); }
+@media (max-width: 24rem) {
+  .ini-topo { gap: .75rem; }
+  .ini-marca span { display: none; }
+  .ini-acoes .btn { padding-inline: .8rem; }
+}
+@media (min-width: 56rem) {
+  .ini-nav { display: flex; }
+  .ini-acoes { margin-left: 0; }
+}
+
+/* ---------- Abertura ---------- */
+.ini-heroi {
+  display: grid; align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  padding-block: clamp(2rem, 7vw, 5.5rem) clamp(3rem, 8vw, 6rem);
+}
+@media (min-width: 56rem) {
+  .ini-heroi { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+}
+.ini-heroi h1 {
+  font-size: clamp(2.6rem, 6.2vw, 4.5rem);
+  font-weight: 800; letter-spacing: -.04em; line-height: 1;
+  text-wrap: balance;
+}
+.ini-lead {
+  margin-top: 1.5rem; max-width: 33rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.6; color: var(--c-muted);
+}
+.ini-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 2rem; }
+.ini-cta .btn { height: 3.25rem; padding-inline: 1.75rem; font-size: 1rem; }
+.ini-cta-texto {
+  font-weight: 600; font-size: 1rem; color: var(--c-ink);
+  text-decoration: underline !important; text-decoration-color: var(--c-line) !important;
+  text-underline-offset: .4rem; text-decoration-thickness: 2px;
+  transition: text-decoration-color .15s;
+}
+.ini-cta-texto:hover { text-decoration-color: var(--c-accent) !important; }
+
+/* ---------- A senha de exemplo (a peça de destaque) ---------- */
+.ini-saida { width: min(100%, 23rem); margin-inline: auto; }
+.ini-fenda {
+  position: relative; z-index: 2;
+  height: .85rem;
+  background: var(--c-surface-2); border: 1px solid var(--c-line); border-radius: 2px;
+}
+.ini-guia { overflow: hidden; margin-inline: .9rem; }
+.ini-senha { color: #0a0a09; }
+.ini-senha-topo, .ini-senha-base { background: var(--c-marca); padding-inline: 1.5rem; }
+.ini-senha-topo {
+  position: relative; padding-block: 1.25rem 1.5rem;
+  -webkit-mask:
+    radial-gradient(circle .7rem at 0 100%, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle .7rem at 100% 100%, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle .7rem at 0 100%, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle .7rem at 100% 100%, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+.ini-senha-topo::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 1.1rem; height: 1.1rem; background: var(--c-marca-2);
+}
+.ini-senha-servico { font-size: .9375rem; font-weight: 700; line-height: 1.3; padding-right: 1.5rem; }
+.ini-senha-codigo {
+  margin-top: 1.25rem;
+  font-size: clamp(4.75rem, 14vw, 6.75rem); font-weight: 800; line-height: .9;
+  letter-spacing: -.05em; font-variant-numeric: tabular-nums;
+}
+.ini-senha-base {
+  padding-block: 1.5rem 1.25rem;
+  border-top: 2px dashed rgb(10 10 9 / .35);
+  -webkit-mask:
+    radial-gradient(circle .7rem at 0 0, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle .7rem at 100% 0, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle .7rem at 0 0, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle .7rem at 100% 0, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+.ini-senha-base dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+.ini-senha-base dt { font-size: .8125rem; font-weight: 500; opacity: .75; }
+.ini-senha-base dd { margin-top: .15rem; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.ini-senha-base .largo { grid-column: 1 / -1; }
+.ini-legenda { margin-top: 1rem; text-align: center; font-size: .875rem; color: var(--c-muted); }
+
+@keyframes ini-imprimir { from { transform: translateY(-101%); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ini-senha { animation: ini-imprimir 1.1s var(--ease, cubic-bezier(.22, 1, .36, 1)) .35s both; }
+}
+
+/* ---------- Estado da fila agora ---------- */
+.ini-agora { border-block: 1px solid var(--c-line); background: var(--c-surface); }
+.ini-agora-in { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2.25rem; padding-block: 1rem; }
+.ini-agora-titulo { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; }
+.ini-ponto { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c-ok); }
+.ini-ponto[data-off] { background: var(--c-muted); }
+.ini-agora-item { color: var(--c-muted); }
+.ini-agora-item strong { color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.ini-codigo {
+  display: inline-block; padding: .05rem .55rem; margin-inline: .15rem;
+  background: var(--c-marca); color: #0a0a09; border-radius: 2px;
+  font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.ini-agora-link { margin-left: auto; font-weight: 600; text-decoration: underline !important; text-underline-offset: .3rem; }
+
+/* ---------- Secções ---------- */
+.ini-sec { padding-block: clamp(3.5rem, 9vw, 7rem); }
+.ini-sec + .ini-sec { border-top: 1px solid var(--c-line); }
+.ini-faixa { background: var(--c-surface); }
+.ini-sec.ini-faixa { padding-block: clamp(2.75rem, 7vw, 5rem); }
+.ini-split { display: grid; gap: clamp(1.75rem, 5vw, 4.5rem); align-items: start; }
+@media (min-width: 56rem) {
+  .ini-split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .ini-split > header { position: sticky; top: 2rem; }
+}
+.ini-sec h2 {
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 750; letter-spacing: -.03em; line-height: 1.06; text-wrap: balance;
+}
+.ini-sec header p { margin-top: 1rem; max-width: 26rem; color: var(--c-muted); font-size: 1.0625rem; line-height: 1.6; }
+
+/* Passos: uma sequência de verdade, ligada por uma linha tracejada, como o picotado da senha */
+.ini-passos { list-style: none; padding: 0; }
+.ini-passo { position: relative; display: grid; grid-template-columns: 3rem 1fr; column-gap: 1.25rem; padding-bottom: 2.5rem; }
+.ini-passo:last-child { padding-bottom: 0; }
+.ini-passo::before {
+  content: ""; position: absolute; left: calc(1.5rem - 1px); top: 3.4rem; bottom: .4rem;
+  border-left: 2px dashed var(--c-line);
+}
+.ini-passo:last-child::before { display: none; }
+.ini-num {
+  display: grid; place-items: center; width: 3rem; height: 3rem;
+  background: var(--c-marca); color: #0a0a09; border-radius: 2px;
+  font-size: 1.375rem; font-weight: 800;
+}
+.ini-passo:last-child .ini-num { background: var(--c-marca-2); color: #fff; }
+.ini-passo h3 { margin-top: .4rem; font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; }
+.ini-passo p { margin-top: .5rem; max-width: 34rem; color: var(--c-muted); line-height: 1.65; }
+
+/* Repartição e prioridade */
+.ini-texto { max-width: 34rem; color: var(--c-muted); font-size: 1.125rem; line-height: 1.7; }
+.ini-texto strong { color: var(--c-ink); font-weight: 600; }
+.ini-quem { list-style: none; padding: 0; margin-top: 1.75rem; border-top: 1px solid var(--c-line); }
+.ini-quem li {
+  padding-block: .8rem; border-bottom: 1px solid var(--c-line);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 700; letter-spacing: -.02em;
+}
+.ini-vias { display: grid; gap: 1.5rem; }
+@media (min-width: 40rem) { .ini-vias { grid-template-columns: 1fr 1fr; } }
+.ini-via { padding: 1.5rem; background: var(--c-bg); border: 1px solid var(--c-line); border-top: 4px solid var(--c-marca); border-radius: 2px; }
+.ini-via h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.ini-via p { margin-top: .6rem; color: var(--c-muted); line-height: 1.65; }
+
+/* Perguntas */
+.ini-faq { border-top: 1px solid var(--c-line); }
+.ini-faq details { border-bottom: 1px solid var(--c-line); }
+.ini-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding-block: 1.25rem; cursor: pointer; list-style: none;
+  font-size: 1.1875rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.35;
+}
+.ini-faq summary::-webkit-details-marker { display: none; }
+.ini-faq summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 2rem; height: 2rem;
+  border: 1px solid var(--c-line); border-radius: 2px; font-size: 1.25rem; font-weight: 500; color: var(--c-muted);
+}
+.ini-faq details[open] summary::after { content: "\2212"; background: var(--c-marca); border-color: var(--c-marca); color: #0a0a09; }
+.ini-faq summary:hover { color: var(--c-accent); }
+.ini-faq details p { padding-bottom: 1.4rem; max-width: 36rem; color: var(--c-muted); line-height: 1.7; }
+
+/* Dados e contactos */
+.ini-duo { display: grid; gap: clamp(2.5rem, 6vw, 5rem); }
+@media (min-width: 56rem) { .ini-duo { grid-template-columns: 1fr 1fr; } }
+.ini-duo h2 { font-size: clamp(1.75rem, 3.4vw, 2.4rem); }
+.ini-fatos { list-style: none; padding: 0; margin-top: 1.5rem; border-top: 1px solid var(--c-line); }
+.ini-fatos li { padding-block: 1rem; border-bottom: 1px solid var(--c-line); line-height: 1.55; }
+.ini-nota { margin-top: 1rem; font-size: .9375rem; color: var(--c-muted); line-height: 1.6; }
+.ini-contactos { margin-top: 1.5rem; border-top: 1px solid var(--c-line); }
+.ini-contacto { padding-block: 1rem; border-bottom: 1px solid var(--c-line); }
+.ini-contacto dt { font-size: .875rem; color: var(--c-muted); }
+.ini-contacto dd { margin: .2rem 0 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ini-contacto a { text-decoration: underline !important; text-decoration-color: var(--c-marca) !important; text-decoration-thickness: 3px; text-underline-offset: .35rem; }
+
+/* Rodapé */
+.ini-rodape { border-top: 1px solid var(--c-line); padding-block: 2rem 2.5rem; }
+.ini-rodape-in { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; }
+.ini-itcl { display: inline-block; padding: .4rem; background: #fff; }
+.ini-itcl img { display: block; height: 2.25rem; width: auto; }
+.ini-rodape p { max-width: 34rem; font-size: .875rem; color: var(--c-muted); line-height: 1.6; }
+.ini-rodape nav { display: flex; gap: 1.25rem; margin-left: auto; font-size: .875rem; font-weight: 600; }
+.ini-rodape nav a:hover { text-decoration: underline !important; }

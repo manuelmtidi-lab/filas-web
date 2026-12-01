@@ -7,6 +7,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+SITE_URL = config("SITE_URL", default="")  # endereço usado nos links dos emails
+CONTACTO_EMAIL = config("CONTACTO_EMAIL", default="")
+CONTACTO_TELEFONE = config("CONTACTO_TELEFONE", default="")
+CONTACTO_HORARIO = config("CONTACTO_HORARIO", default="")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
