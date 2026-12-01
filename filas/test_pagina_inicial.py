@@ -16,6 +16,8 @@ class PaginaInicial(TestCase):
     def test_ajuda_abre_sem_login(self):
         self.assertEqual(self.client.get(reverse("ajuda")).status_code, 200)
 
+    # Independente do .env: quem tem CONTACTO_* definido lá não deve ver este teste falhar.
+    @override_settings(CONTACTO_EMAIL="", CONTACTO_TELEFONE="", CONTACTO_HORARIO="")
     def test_sem_contactos_nao_mostra_links(self):
         resposta = self.client.get(reverse("inicio"))
         self.assertNotContains(resposta, "mailto:")
