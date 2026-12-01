@@ -1,11 +1,35 @@
-from django.contrib.auth.decorators import login_required
-from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
+from datetime import timedelta
 
-from . import fila, limites
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from . import confirmacao, fila, limites, relatorio, utentes
+from .estatistica import SIGLA_ANTES
+from .models import (
+    PARAMETROS_PADRAO,
+    TIPOS_DOCUMENTO,
+    Atendimento,
+    Balcao,
+    Parametro,
+    PedidoPrioridade,
+    PerfilUtente,
+    Senha,
+    SenhaRemota,
+    Servico,
+    parametro,
+    registar,
+)
 from .perfis import ATENDER, GERIR, SUPERVISIONAR, exigir
-from .models import PARAMETROS_PADRAO, Atendimento, Balcao, Parametro, Senha, Servico, parametro, registar
+from .perfis import perfil as perfil_de
 
 
 def inicio(request):
@@ -89,7 +113,6 @@ def senha_detalhe(request, pk):
 
 
 # ---------- Painel de chamada (público, para a TV da sala de espera) ----------
-from django.http import JsonResponse
 
 
 def painel(request):
@@ -142,8 +165,6 @@ def painel_dados(request):
 
 
 # ---------- Terminal do funcionário (com login) ----------
-from django.contrib import messages
-from django.views.decorators.http import require_POST
 
 
 def _atendimento_aberto(balcao):
@@ -206,8 +227,6 @@ def balcao_accao(request, numero):
 
 
 # ---------- Painel do supervisor (com login) ----------
-from datetime import timedelta
-from django.db.models import Count
 
 
 def _media(valores):
@@ -233,7 +252,7 @@ def supervisor_dados(request):
     # Atendimentos dos últimos 7 dias com espera medida
     atendimentos = list(
         Atendimento.objects.filter(senha__dia__gte=inicio_semana)
-        .exclude(senha__servico__sigla="A")
+        .exclude(senha__servico__sigla=SIGLA_ANTES)
         .select_related("senha")
         .order_by("chamada_em")
     )
@@ -277,7 +296,6 @@ def supervisor_dados(request):
 
 
 # ---------- Painel de chamada (público, para o ecrã da sala de espera) ----------
-from django.views.decorators.cache import never_cache
 
 
 def _contexto_painel():
@@ -312,13 +330,6 @@ def painel_chamada_dados(request):
 
 
 # ---------- Conta de utente (registo público; área só para utentes) ----------
-from django.conf import settings
-from django.contrib.auth import login
-from django.core.exceptions import PermissionDenied
-
-from . import utentes
-from .models import PedidoPrioridade, PerfilUtente, SenhaRemota
-from .perfis import perfil as perfil_de
 
 
 def utente_registo(request):
@@ -449,10 +460,6 @@ def modo_fora_horario(request):
 
 
 # ---------- Relatório de prioridade (supervisor) ----------
-from django.http import HttpResponse
-
-from . import relatorio
-from .models import registar
 
 
 def _periodo(request):
@@ -488,16 +495,11 @@ def supervisor_prioridade_exportar(request):
 
 
 # ---------- Confirmação do email do utente ----------
-from django.urls import reverse
-
-from . import confirmacao
-from .models import TIPOS_DOCUMENTO
 
 
 def _enviar_confirmacao(request, utente):
     caminho = reverse("utente_confirmar", args=[confirmacao.gerar_token(utente)])
-    from django.conf import settings as _conf
-    link = (_conf.SITE_URL.rstrip("/") + caminho) if _conf.SITE_URL else request.build_absolute_uri(caminho)
+    link = (settings.SITE_URL.rstrip("/") + caminho) if settings.SITE_URL else request.build_absolute_uri(caminho)
     return confirmacao.enviar(utente, link)
 
 
@@ -533,12 +535,10 @@ def utente_reenviar_confirmacao(request):
 
 # ---------- Página inicial pública (como usar o sistema e contactos) ----------
 def pagina_inicial(request):
-    from django.conf import settings as conf
-
     return render(request, "pagina_inicial.html", {
         "abertura": utentes.ABERTURA,
         "fecho": utentes.FECHO,
-        "contacto_email": conf.CONTACTO_EMAIL,
-        "contacto_telefone": conf.CONTACTO_TELEFONE,
-        "contacto_horario": conf.CONTACTO_HORARIO,
+        "contacto_email": settings.CONTACTO_EMAIL,
+        "contacto_telefone": settings.CONTACTO_TELEFONE,
+        "contacto_horario": settings.CONTACTO_HORARIO,
     })
