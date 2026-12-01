@@ -25,7 +25,7 @@ class BaseVistasUtente(TestCase):
         call_command("preparar_base", verbosity=0)
         cls.servico = Servico.objects.get(sigla="B")
         cls.utente = utentes.criar_utente(
-            "Ana Paula Silva", "ana@teste.ao", "923456789", "000123456LA041", PALAVRA_PASSE
+            "Ana Paula Silva", "ana@teste.ao", "923456789", "000123456LA041", PALAVRA_PASSE, confirmado=True
         )
         cls.funcionario = get_user_model().objects.create_user(
             username="func", email="func@teste.ao", password="x"

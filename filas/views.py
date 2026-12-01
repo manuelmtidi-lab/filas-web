@@ -321,20 +321,26 @@ def utente_registo(request):
         return redirect("inicio")
     valores, erro = {}, None
     if request.method == "POST":
-        valores = {c: request.POST.get(c, "") for c in ("nome", "email", "telefone", "bi")}
+        valores = {c: request.POST.get(c, "") for c in ("nome", "email", "telefone", "bi", "tipo_documento")}
         try:
             if request.POST.get("password1", "") != request.POST.get("password2", ""):
                 raise utentes.ErroUtente("As palavras-passe não coincidem.")
             novo = utentes.criar_utente(
                 valores["nome"], valores["email"], valores["telefone"], valores["bi"],
                 request.POST.get("password1", ""),
+                tipo_documento=valores["tipo_documento"] or "bi",
             )
         except utentes.ErroUtente as e:
             erro = str(e)
         else:
             login(request, novo.user, backend=settings.AUTHENTICATION_BACKENDS[0])
+            if not _enviar_confirmacao(request, novo):
+                messages.warning(
+                    request, "Não foi possível enviar o email de confirmação. Use «Enviar outra vez» na sua área."
+                )
+            request.session["confirmacao_enviada"] = timezone.now().timestamp()
             return redirect("utente")
-    return render(request, "utente_registo.html", {"valores": valores, "erro": erro})
+    return render(request, "utente_registo.html", {"valores": valores, "erro": erro, "tipos": TIPOS_DOCUMENTO})
 
 
 def _utente(request):
@@ -474,3 +480,45 @@ def supervisor_prioridade_exportar(request):
         resposta = HttpResponse(relatorio.para_pdf(dados, nome), content_type="application/pdf")
     resposta["Content-Disposition"] = f'attachment; filename="relatorio-prioridade-{timezone.localdate():%Y%m%d}.{formato}"'
     return resposta
+
+
+# ---------- Confirmação do email do utente ----------
+from django.urls import reverse
+
+from . import confirmacao
+from .models import TIPOS_DOCUMENTO
+
+
+def _enviar_confirmacao(request, utente):
+    link = request.build_absolute_uri(reverse("utente_confirmar", args=[confirmacao.gerar_token(utente)]))
+    return confirmacao.enviar(utente, link)
+
+
+def utente_confirmar(request, token):
+    utente = confirmacao.ler_token(token)
+    if utente is None:
+        messages.error(request, "O link é inválido ou expirou. Entre na sua conta e peça um novo.")
+    else:
+        if not utente.email_confirmado:
+            confirmacao.confirmar(utente)
+        messages.success(request, "Email confirmado. Já pode pedir senha.")
+    return redirect("utente")
+
+
+@login_required
+@require_POST
+def utente_reenviar_confirmacao(request):
+    utente = _utente(request)
+    if utente.email_confirmado:
+        messages.info(request, "O seu email já está confirmado.")
+        return redirect("utente")
+    agora = timezone.now().timestamp()
+    if agora - request.session.get("confirmacao_enviada", 0) < 60:
+        messages.error(request, "Aguarde um minuto antes de pedir outro email.")
+        return redirect("utente")
+    request.session["confirmacao_enviada"] = agora
+    if _enviar_confirmacao(request, utente):
+        messages.success(request, "Enviámos outro email de confirmação.")
+    else:
+        messages.error(request, "Não foi possível enviar o email. Tente mais tarde.")
+    return redirect("utente")

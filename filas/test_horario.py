@@ -18,7 +18,7 @@ class HorarioDoUtente(TestCase):
     def setUpTestData(cls):
         call_command("preparar_base", verbosity=0)
         cls.servico = Servico.objects.get(sigla="B")
-        cls.utente = utentes.criar_utente("Ana Paula Silva", "ana@teste.ao", "923456789", "000123456LA041", PALAVRA_PASSE)
+        cls.utente = utentes.criar_utente("Ana Paula Silva", "ana@teste.ao", "923456789", "000123456LA041", PALAVRA_PASSE, confirmado=True)
         cls.noite = timezone.localtime().replace(hour=22, minute=0, second=0, microsecond=0)
 
     def test_fora_de_horas_e_recusado_por_omissao(self):

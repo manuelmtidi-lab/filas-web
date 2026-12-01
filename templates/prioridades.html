@@ -19,7 +19,7 @@
         <p class="text-sm text-muted">{{ p.get_categoria_display }} · pedido às {{ p.pedido_em|date:"H:i" }} de {{ p.pedido_em|date:"d/m/Y" }}</p>
       </div>
       <div class="flex gap-2">
-        <form method="post" action="{% url 'prioridade_decidir' p.pk 'validar' %}" class="flex gap-2">{% csrf_token %}<input name="bi" required autocomplete="off" placeholder="Nº do BI no documento" class="min-h-10 w-52 border border-line bg-surface-2 px-3 text-ink"><button class="btn btn-primario">Validar</button></form>
+        <form method="post" action="{% url 'prioridade_decidir' p.pk 'validar' %}" class="flex gap-2">{% csrf_token %}<input name="bi" required autocomplete="off" placeholder="Nº do {{ p.utente.get_tipo_documento_display }}" class="min-h-10 w-52 border border-line bg-surface-2 px-3 text-ink"><button class="btn btn-primario">Validar</button></form>
         <form method="post" action="{% url 'prioridade_decidir' p.pk 'recusar' %}">{% csrf_token %}<button class="btn">Recusar</button></form>
       </div>
     </li>

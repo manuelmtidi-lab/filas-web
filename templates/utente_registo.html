@@ -1,7 +1,7 @@
 {% extends "account/entrada_base.html" %}
 {% block title %}Conta de utente{% endblock %}
 {% block marca_titulo %}Peça a sua senha pelo telemóvel{% endblock %}
-{% block marca_texto %}Crie uma conta de utente, peça a senha de casa e acompanhe a sua vez. O número do BI é guardado de forma cifrada e serve só para evitar contas repetidas.{% endblock %}
+{% block marca_texto %}Crie uma conta de utente, peça a senha de casa e acompanhe a sua vez. O número do documento é guardado de forma cifrada e serve só para evitar contas repetidas.{% endblock %}
 
 {% block corpo %}
 <h2 class="entra text-lg font-bold" style="--i: 2">Criar conta de utente</h2>
@@ -23,7 +23,13 @@
       <input type="tel" name="telefone" value="{{ valores.telefone }}" autocomplete="tel" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
     </label>
     <label class="block">
-      <span class="login-rotulo">Número do BI</span>
+      <span class="login-rotulo">Documento de identificação</span>
+      <select name="tipo_documento" class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm text-ink focus:border-accent focus:outline-none">
+        {% for valor, nome in tipos %}<option value="{{ valor }}"{% if valores.tipo_documento == valor %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="block">
+      <span class="login-rotulo">Número do documento</span>
       <input type="text" name="bi" value="{{ valores.bi }}" autocomplete="off" required class="mt-1.5 block h-11 w-full border border-line bg-surface-2 px-3 text-sm uppercase text-ink focus:border-accent focus:outline-none">
     </label>
   </div>

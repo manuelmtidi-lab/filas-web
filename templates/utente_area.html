@@ -15,6 +15,13 @@
 </header>
 
 {% if messages %}<div role="status" class="mt-6">{% for m in messages %}<p class="msg" data-tipo="{{ m.level_tag }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+{% if not utente.email_confirmado %}
+<section class="cartao mt-6 p-5">
+  <h2 class="text-lg font-bold">Confirme o seu email</h2>
+  <p class="mt-1 text-muted">Enviámos um link para {{ utente.user.email }}. Só depois de confirmar pode pedir senha.</p>
+  <form method="post" action="{% url 'utente_reenviar_confirmacao' %}" class="mt-4">{% csrf_token %}<button class="btn">Enviar outra vez</button></form>
+</section>
+{% endif %}
 {% if fora_de_horario %}<p class="msg mt-6" data-tipo="info">Modo fora de horário ligado pelo administrador.</p>{% endif %}
 
 {% if activa %}

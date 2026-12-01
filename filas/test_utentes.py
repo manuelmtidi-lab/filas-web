@@ -19,7 +19,7 @@ class BaseUtentes(TestCase):
         cls.balcao = Balcao.objects.get(numero=1)
 
     def criar(self, nome="Ana Paula Silva", email="ana@teste.ao", telefone="923456789", bi=BI):
-        return utentes.criar_utente(nome, email, telefone, bi, PALAVRA_PASSE)
+        return utentes.criar_utente(nome, email, telefone, bi, PALAVRA_PASSE, confirmado=True)
 
     def dez_da_manha(self):
         return timezone.localtime().replace(hour=10, minute=0, second=0, microsecond=0)

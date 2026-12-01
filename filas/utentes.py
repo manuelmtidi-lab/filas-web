@@ -13,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from . import avisos, fila
-from .models import PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, parametro, registar
+from .models import TIPOS_DOCUMENTO, PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, parametro, registar
 
 MAX_POR_DIA = 2
 ABERTURA = time(8, 0)
@@ -44,7 +44,24 @@ def cifrar_bi(valor):
     return hmac.new(settings.SECRET_KEY.encode(), normalizar_bi(valor).encode(), hashlib.sha256).hexdigest()
 
 
-def criar_utente(nome, email, telefone, bi, palavra_passe):
+TIPOS_VALIDOS = {valor for valor, _ in TIPOS_DOCUMENTO}
+
+
+def cifrar_documento(tipo, numero):
+    """O BI mantém a cifra original; os outros documentos incluem o tipo, para não colidirem com um BI."""
+    if tipo == "bi":
+        return cifrar_bi(numero)
+    texto = f"{tipo}:{normalizar_bi(numero)}"
+    return hmac.new(settings.SECRET_KEY.encode(), texto.encode(), hashlib.sha256).hexdigest()
+
+
+def documento_valido(tipo, numero):
+    if tipo == "bi":
+        return bi_valido(numero)
+    return tipo in TIPOS_VALIDOS and re.fullmatch(r"[A-Z0-9/]{5,25}", normalizar_bi(numero)) is not None
+
+
+def criar_utente(nome, email, telefone, bi, palavra_passe, tipo_documento="bi", confirmado=False):
     nome = " ".join((nome or "").split())
     email = (email or "").strip().lower()
     telefone = re.sub(r"\s", "", telefone or "")
@@ -57,8 +74,12 @@ def criar_utente(nome, email, telefone, bi, palavra_passe):
         raise ErroUtente("O email não é válido.")
     if not re.fullmatch(r"\+?\d{9,15}", telefone):
         raise ErroUtente("O telefone não é válido.")
-    if not bi_valido(bi):
-        raise ErroUtente("O número do BI não é válido.")
+    if tipo_documento not in TIPOS_VALIDOS:
+        raise ErroUtente("Escolha o tipo de documento.")
+    if not documento_valido(tipo_documento, bi):
+        raise ErroUtente(
+            "O número do BI não é válido." if tipo_documento == "bi" else "O número do documento não é válido."
+        )
     try:
         validate_password(palavra_passe)
     except ValidationError as erro:
@@ -67,20 +88,28 @@ def criar_utente(nome, email, telefone, bi, palavra_passe):
     Utilizador = get_user_model()
     if Utilizador.objects.filter(email__iexact=email).exists() or Utilizador.objects.filter(username__iexact=email).exists():
         raise ErroUtente("Já existe uma conta com este email.")
-    cifrado = cifrar_bi(bi)
+    cifrado = cifrar_documento(tipo_documento, bi)
     if PerfilUtente.objects.filter(bi_hash=cifrado).exists():
-        raise ErroUtente("Já existe uma conta registada com este BI.")
+        raise ErroUtente(
+            "Já existe uma conta registada com este BI."
+            if tipo_documento == "bi" else "Já existe uma conta registada com este documento."
+        )
 
     try:
         with transaction.atomic():
             user = Utilizador.objects.create_user(username=email, email=email, password=palavra_passe)
-            return PerfilUtente.objects.create(user=user, nome=nome, telefone=telefone, bi_hash=cifrado)
+            return PerfilUtente.objects.create(
+                user=user, nome=nome, telefone=telefone, bi_hash=cifrado,
+                tipo_documento=tipo_documento, email_confirmado=confirmado,
+            )
     except IntegrityError:
         raise ErroUtente("Já existe uma conta com estes dados.")
 
 
 def emitir_para_utente(utente, servico, prioritaria=False, agora=None):
     """Emite uma senha pela conta do utente (normal, ou prioritária se validada), respeitando os limites."""
+    if not utente.email_confirmado:
+        raise ErroUtente("Confirme o seu email antes de pedir senha. Enviámos-lhe uma mensagem com o link.")
     agora = agora or timezone.localtime()
     prioridade = Senha.Prioridade.NORMAL
     if prioritaria:
@@ -139,9 +168,12 @@ def decidir_pedido(pedido, funcionario, aprovar, hoje=None, bi=None):
 
     Para validar, escreve o número do BI do documento: confere-se com a versão cifrada da conta.
     """
-    if aprovar and not (bi_valido(bi) and hmac.compare_digest(cifrar_bi(bi), pedido.utente.bi_hash)):
+    tipo = pedido.utente.tipo_documento
+    if aprovar and not (
+        documento_valido(tipo, bi) and hmac.compare_digest(cifrar_documento(tipo, bi), pedido.utente.bi_hash)
+    ):
         registar(funcionario, "prioridade_bi_recusado", f"pedido {pedido.pk}")
-        raise ErroUtente("O número do BI não corresponde à conta deste utente.")
+        raise ErroUtente("O número do documento não corresponde à conta deste utente.")
     with transaction.atomic():
         pedido = PedidoPrioridade.objects.select_for_update().get(pk=pedido.pk)
         if pedido.estado != PedidoPrioridade.Estado.PENDENTE:

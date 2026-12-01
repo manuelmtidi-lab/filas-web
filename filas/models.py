@@ -167,6 +167,15 @@ def registar(utilizador, acao, descricao=""):
     Actividade.objects.create(utilizador=utilizador, acao=acao[:40], descricao=descricao[:500])
 
 
+TIPOS_DOCUMENTO = [
+    ("certidao", "Certidão de nascimento"),
+    ("cedula", "Cédula pessoal"),
+    ("bi", "Bilhete de Identidade"),
+    ("passaporte", "Passaporte"),
+    ("outro", "Outro documento"),
+]
+
+
 class PerfilUtente(models.Model):
     """Conta de utente. O número do BI nunca é guardado em claro, só a versão cifrada (bi_hash)."""
 
@@ -174,6 +183,8 @@ class PerfilUtente(models.Model):
     nome = models.CharField(max_length=120)
     telefone = models.CharField(max_length=20)
     bi_hash = models.CharField(max_length=64, unique=True, editable=False)
+    tipo_documento = models.CharField(max_length=12, choices=TIPOS_DOCUMENTO, default="bi")
+    email_confirmado = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
