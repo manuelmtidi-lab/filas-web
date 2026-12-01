@@ -1,6 +1,6 @@
 """Lógica da fila: emissão de senhas, chamada com prioridade e estimativa de espera."""
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Min
 from django.utils import timezone
 
 from .models import Atendimento, Balcao, Senha, Servico, parametro, registar
@@ -80,6 +80,26 @@ def chamar_proximo(balcao, servico, utilizador=None):
 
     transaction.on_commit(lambda: avisos.apos_chamada(atendimento.pk))
     return atendimento
+
+
+def chamar_para_balcao(balcao, utilizador=None):
+    """Chama para o balcão a senha que espera há mais tempo, entre todos os serviços activos.
+
+    Percorrer os serviços por ordem de nome faria o primeiro servir sempre antes dos outros, que
+    podiam nunca ser chamados. Aqui o serviço da senha mais antiga em espera passa à frente.
+    Devolve o Atendimento, ou None se não houver ninguém em espera.
+    """
+    ordem = (
+        Senha.objects.filter(dia=timezone.localdate(), estado=Senha.Estado.ESPERA, servico__activo=True)
+        .values("servico")
+        .annotate(mais_antiga=Min("criada_em"))
+        .order_by("mais_antiga")
+    )
+    for linha in ordem:
+        atendimento = chamar_proximo(balcao, Servico.objects.get(pk=linha["servico"]), utilizador)
+        if atendimento is not None:
+            return atendimento
+    return None
 
 
 @transaction.atomic

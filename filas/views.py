@@ -183,12 +183,7 @@ def balcao_accao(request, numero):
     accao = request.POST.get("accao", "")
     try:
         if accao == "chamar":
-            chamado = None
-            for servico in Servico.objects.filter(activo=True):
-                chamado = fila.chamar_proximo(balcao, servico, request.user)
-                if chamado:
-                    break
-            if not chamado:
+            if fila.chamar_para_balcao(balcao, request.user) is None:
                 messages.info(request, "Não há senhas em espera.")
         else:
             atendimento = _atendimento_aberto(balcao)
