@@ -149,3 +149,21 @@ EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
 EMAIL_TIMEOUT = 10  # um servidor lento não pode bloquear o balcão
+
+
+# --- Segurança em produção ---
+# Desligada por omissão (desenvolvimento e testes). Em produção, atrás de HTTPS, põe no .env:
+#   SEGURANCA_HTTPS=True
+#   CSRF_TRUSTED_ORIGINS=https://filas.exemplo.ao
+# e confirma com: python manage.py check --deploy
+SEGURANCA_HTTPS = config("SEGURANCA_HTTPS", default=False, cast=bool)
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())  # com https://
+if SEGURANCA_HTTPS:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=3600, cast=int)  # sobe para 1 ano depois de testar
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Só se o proxy (por exemplo o Nginx) enviar X-Forwarded-Proto; senão qualquer pedido o poderia falsificar.
+    if config("PROXY_HTTPS", default=False, cast=bool):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
