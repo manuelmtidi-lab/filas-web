@@ -125,6 +125,7 @@ PARAMETROS_PADRAO = {
     "alternancia": (3, "Depois de N senhas prioritárias seguidas, chama-se uma normal."),
     "aviso_a_frente": (3, "Avisa o utente por email quando faltam N pessoas à sua frente."),
     "fora_de_horario": (0, "1 = aceita pedidos de senha fora do horário (só o administrador altera)."),
+    "limite_terminal": (20, "Máximo de senhas pedidas no terminal público por endereço IP em 10 minutos (0 = sem limite)."),
 }
 
 

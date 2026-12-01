@@ -3,7 +3,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from . import fila
+from . import fila, limites
 from .perfis import ATENDER, GERIR, SUPERVISIONAR, exigir
 from .models import PARAMETROS_PADRAO, Atendimento, Balcao, Parametro, Senha, Servico, parametro, registar
 
@@ -59,6 +59,7 @@ def _inicio_autenticado(request):
 
 def emitir(request):
     servicos = Servico.objects.filter(activo=True)
+    contexto = {"servicos": servicos, "prioridades": Senha.Prioridade.choices}
     if request.method == "POST":
         try:
             servico = servicos.get(pk=int(request.POST.get("servico", "")))
@@ -67,11 +68,14 @@ def emitir(request):
         prioridade = request.POST.get("prioridade", Senha.Prioridade.NORMAL)
         if prioridade not in Senha.Prioridade.values:
             prioridade = Senha.Prioridade.NORMAL
+        if limites.excedeu_limite_terminal(request):
+            contexto["erro"] = "Foram pedidas muitas senhas deste terminal. Aguarde uns minutos ou dirija-se ao balcão."
+            return render(request, "emitir.html", contexto, status=429)
         senha = fila.emitir_senha(
             servico, prioridade, request.user, confirmada=prioridade == Senha.Prioridade.NORMAL
         )
         return redirect("senha", pk=senha.pk)
-    return render(request, "emitir.html", {"servicos": servicos, "prioridades": Senha.Prioridade.choices})
+    return render(request, "emitir.html", contexto)
 
 
 def senha_detalhe(request, pk):
