@@ -12,7 +12,7 @@ from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from . import fila
+from . import avisos, fila
 from .models import PedidoPrioridade, PerfilUtente, Senha, SenhaRemota, parametro, registar
 
 MAX_POR_DIA = 2
@@ -102,6 +102,7 @@ def emitir_para_utente(utente, servico, prioritaria=False, agora=None):
             raise ErroUtente(f"Atingiu o limite de {MAX_POR_DIA} senhas por dia.")
         senha = fila.emitir_senha(servico, prioridade, utente.user)
         SenhaRemota.objects.create(senha=senha, utente=utente)
+        transaction.on_commit(lambda: avisos.senha_emitida(senha.pk))
     return senha
 
 

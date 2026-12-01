@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Actividade, Atendimento, Balcao, Parametro, Senha, Servico
+from .models import Actividade, AvisoEmail, Atendimento, Balcao, Parametro, Senha, Servico
 
 
 @admin.register(Servico)
@@ -31,5 +31,11 @@ class ParametroAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Actividade)
+
+
+@admin.register(AvisoEmail)
+class AvisoEmailAdmin(admin.ModelAdmin):
+    list_display = ("senha", "tipo", "estado", "criado_em")
+    list_filter = ("tipo", "estado")
 
 from . import admin_utilizadores  # noqa: E402,F401

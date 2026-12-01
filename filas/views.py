@@ -435,3 +435,42 @@ def modo_fora_horario(request):
     registar(request.user, "modo_fora_horario", "ligado" if ligar else "desligado")
     messages.success(request, "Modo fora de horário ligado." if ligar else "Modo fora de horário desligado.")
     return redirect("supervisor")
+
+
+# ---------- Relatório de prioridade (supervisor) ----------
+from django.http import HttpResponse
+
+from . import relatorio
+from .models import registar
+
+
+def _periodo(request):
+    try:
+        dias = int(request.GET.get("dias", ""))
+    except ValueError:
+        return 30
+    return dias if dias in relatorio.PERIODOS else 30
+
+
+@exigir(*SUPERVISIONAR)
+def supervisor_prioridade(request):
+    dias = _periodo(request)
+    contexto = {"d": relatorio.dados_prioridade(dias), "periodos": relatorio.PERIODOS, "dias": dias}
+    return render(request, "supervisor_prioridade.html", contexto)
+
+
+@exigir(*SUPERVISIONAR)
+def supervisor_prioridade_exportar(request):
+    formato = request.GET.get("formato", "pdf")
+    if formato not in ("pdf", "csv"):
+        raise Http404("Formato inválido.")
+    dias = _periodo(request)
+    dados = relatorio.dados_prioridade(dias)
+    registar(request.user, "relatorio_exportado", f"prioridade, {dias} dias, {formato}")
+    if formato == "csv":
+        resposta = HttpResponse(relatorio.para_csv(dados), content_type="text/csv; charset=utf-8")
+    else:
+        nome = request.user.get_full_name() or request.user.get_username()
+        resposta = HttpResponse(relatorio.para_pdf(dados, nome), content_type="application/pdf")
+    resposta["Content-Disposition"] = f'attachment; filename="relatorio-prioridade-{timezone.localdate():%Y%m%d}.{formato}"'
+    return resposta

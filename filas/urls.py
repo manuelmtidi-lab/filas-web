@@ -21,5 +21,7 @@ urlpatterns = [
     path("balcao/<int:numero>/accao/", views.balcao_accao, name="balcao_accao"),
     path("supervisor/", views.supervisor, name="supervisor"),
     path("supervisor/dados/", views.supervisor_dados, name="supervisor_dados"),
+    path("supervisor/prioridade/", views.supervisor_prioridade, name="supervisor_prioridade"),
+    path("supervisor/prioridade/exportar/", views.supervisor_prioridade_exportar, name="supervisor_prioridade_exportar"),
     path("supervisor/horario/", views.modo_fora_horario, name="modo_horario"),
 ]

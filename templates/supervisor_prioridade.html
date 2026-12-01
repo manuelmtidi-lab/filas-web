@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Relatório de prioridade{% endblock %}
+
+{% block content %}
+<header class="animar-entrada flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="rotulo">Supervisão</p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Relatório de prioridade</h1>
+    <p class="mt-1 text-muted">{{ d.inicio|date:"d/m/Y" }} a {{ d.fim|date:"d/m/Y" }}. Sem nomes nem números de BI.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% for p in periodos %}<a href="?dias={{ p }}" class="btn{% if p == dias %} btn-primario{% endif %}">{{ p }} dias</a>{% endfor %}
+    <a href="{% url 'supervisor_prioridade_exportar' %}?dias={{ dias }}&amp;formato=pdf" class="btn">Exportar PDF</a>
+    <a href="{% url 'supervisor_prioridade_exportar' %}?dias={{ dias }}&amp;formato=csv" class="btn">Exportar CSV</a>
+  </div>
+</header>
+
+<section class="mt-8 grid grid-cols-2 gap-4 xl:grid-cols-5">
+  <div class="cartao p-5"><p class="rotulo">Senhas no período</p><p class="mt-2 text-3xl font-bold tabular-nums">{{ d.total }}</p></div>
+  <div class="cartao p-5"><p class="rotulo">Prioritárias</p><p class="mt-2 text-3xl font-bold tabular-nums">{{ d.comparacao.prioritarias }}{% if d.comparacao.percentagem != None %} <span class="text-base text-muted">({{ d.comparacao.percentagem }}%)</span>{% endif %}</p></div>
+  <div class="cartao p-5"><p class="rotulo">Espera prioritárias</p><p class="mt-2 text-3xl font-bold tabular-nums">{{ d.comparacao.espera_prioritarias|default_if_none:"–" }}</p></div>
+  <div class="cartao p-5"><p class="rotulo">Espera normais</p><p class="mt-2 text-3xl font-bold tabular-nums">{{ d.comparacao.espera_normais|default_if_none:"–" }}</p></div>
+  <div class="cartao p-5"><p class="rotulo">Diferença (min)</p><p class="mt-2 text-3xl font-bold tabular-nums">{{ d.comparacao.diferenca|default_if_none:"–" }}</p></div>
+</section>
+
+<section class="cartao mt-4 p-5">
+  <h2 class="rotulo">Senhas por categoria</h2>
+  <div class="mt-3 overflow-x-auto">
+    <table class="w-full text-left">
+      <thead><tr class="text-muted"><th class="py-2">Categoria</th><th>Emitidas</th><th>Concluídas</th><th>Ausentes</th><th>Espera média (min)</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for c in d.categorias %}
+        <tr><td class="py-2.5 font-bold">{{ c.nome }}</td><td class="tabular-nums">{{ c.emitidas }}</td><td class="tabular-nums">{{ c.concluidas }}</td><td class="tabular-nums">{{ c.ausentes }}</td><td class="tabular-nums">{{ c.espera|default_if_none:"–" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mt-4 grid gap-4 lg:grid-cols-2">
+  <div class="cartao p-5">
+    <h2 class="rotulo">Pedidos de prioridade (contas)</h2>
+    <dl class="mt-3 divide-y divide-line">
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">Pedidos</dt><dd class="text-xl font-bold tabular-nums">{{ d.pedidos.total }}</dd></div>
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">Validados</dt><dd class="text-xl font-bold tabular-nums">{{ d.pedidos.validado }}</dd></div>
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">Recusados</dt><dd class="text-xl font-bold tabular-nums">{{ d.pedidos.recusado }}</dd></div>
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">Pendentes</dt><dd class="text-xl font-bold tabular-nums">{{ d.pedidos.pendente }}</dd></div>
+    </dl>
+  </div>
+  <div class="cartao p-5">
+    <h2 class="rotulo">Controlo no balcão</h2>
+    <dl class="mt-3 divide-y divide-line">
+      {% for item in d.controlo %}
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">{{ item.nome }}</dt><dd class="text-xl font-bold tabular-nums">{{ item.total }}</dd></div>
+      {% endfor %}
+      <div class="flex items-baseline justify-between py-2.5"><dt class="text-muted">Por confirmar neste momento</dt><dd class="text-xl font-bold tabular-nums">{{ d.por_confirmar }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="cartao mt-4 p-5">
+  <h2 class="rotulo">Por dia</h2>
+  {% if d.por_dia %}
+  <div class="mt-3 overflow-x-auto">
+    <table class="w-full text-left">
+      <thead><tr class="text-muted"><th class="py-2">Dia</th><th>Normais</th><th>Prioritárias</th><th>Espera normais</th><th>Espera prioritárias</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for l in d.por_dia %}
+        <tr><td class="py-2.5">{{ l.dia|date:"d/m/Y" }}</td><td class="tabular-nums">{{ l.normais }}</td><td class="tabular-nums">{{ l.prioritarias }}</td><td class="tabular-nums">{{ l.espera_normais|default_if_none:"–" }}</td><td class="tabular-nums">{{ l.espera_prioritarias|default_if_none:"–" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-3 text-muted">Sem senhas no período.</p>
+  {% endif %}
+  <p class="mt-4 text-sm text-muted">Espera = tempo entre a chegada e o início do atendimento, em minutos.</p>
+</section>
+{% endblock %}

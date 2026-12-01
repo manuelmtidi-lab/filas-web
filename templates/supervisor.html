@@ -7,6 +7,7 @@
   <p class="rotulo">Supervisão</p>
   <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Indicadores do atendimento</h1>
   <p class="mt-1 text-muted">Afluência, tempos de espera e comparação entre prioritários e normais.</p>
+  <a href="{% url 'supervisor_prioridade' %}" class="btn mt-4 inline-flex">Relatório de prioridade</a>
 </header>
 
 {% if perfil_actual == "administrador" %}

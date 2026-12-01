@@ -76,6 +76,9 @@ def chamar_proximo(balcao, servico, utilizador=None):
         senha=senha, balcao=balcao, funcionario=_funcionario(utilizador), chamada_em=timezone.now()
     )
     registar(utilizador, "senha_chamada", f"{senha.codigo} no {balcao}")
+    from . import avisos
+
+    transaction.on_commit(lambda: avisos.apos_chamada(atendimento.pk))
     return atendimento
 
 

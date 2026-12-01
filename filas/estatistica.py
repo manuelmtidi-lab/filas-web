@@ -6,7 +6,8 @@ SIGLA_DEPOIS = "D"
 
 
 def _espera(a):
-    return (a.chamada_em - a.senha.criada_em).total_seconds() / 60
+    """Chegada até ao início do atendimento (a mesma definição do modelo e do painel do supervisor)."""
+    return (a.inicio_em - a.senha.criada_em).total_seconds() / 60
 
 
 def _carregar(sigla):
@@ -48,7 +49,7 @@ def estimativas(depois, balcoes, janela, inicial):
 
 
 def relatorio(balcoes=8):
-    antes = _carregar(SIGLA_ANTES)
+    antes = [a for a in _carregar(SIGLA_ANTES) if a.inicio_em]
     depois = [a for a in _carregar(SIGLA_DEPOIS)]
     if not antes or not depois:
         return ["Ainda não há dados de simulação. Corre: python manage.py simular"]
@@ -74,6 +75,7 @@ def relatorio(balcoes=8):
     linhas = [
         "",
         "COMPARAÇÃO ANTES / DEPOIS (ambiente de teste)",
+        "Espera = da chegada ao início do atendimento.",
         f"Antes  (processo manual): {len(antes)} senhas, espera média {ma:.1f} min",
         f"Depois (com o sistema):   {len(atendidos)} atendidas, espera média {md:.1f} min",
         "",

@@ -123,6 +123,7 @@ class Atendimento(models.Model):
 PARAMETROS_PADRAO = {
     "janela_media_movel": (20, "Número de atendimentos usados na média móvel."),
     "alternancia": (3, "Depois de N senhas prioritárias seguidas, chama-se uma normal."),
+    "aviso_a_frente": (3, "Avisa o utente por email quando faltam N pessoas à sua frente."),
     "fora_de_horario": (0, "1 = aceita pedidos de senha fora do horário (só o administrador altera)."),
 }
 
@@ -227,3 +228,32 @@ class PedidoPrioridade(models.Model):
                 name="um_pedido_pendente_por_utente",
             )
         ]
+
+
+class AvisoEmail(models.Model):
+    """Registo dos avisos enviados por email (não guarda o endereço nem o texto da mensagem)."""
+
+    class Tipo(models.TextChoices):
+        EMITIDA = "emitida", "Senha emitida"
+        PROXIMA = "proxima", "Quase a ser chamado"
+        CHAMADA = "chamada", "Chamada"
+
+    class Estado(models.TextChoices):
+        ENVIADO = "enviado", "Enviado"
+        FALHOU = "falhou", "Falhou"
+
+    senha = models.ForeignKey(Senha, on_delete=models.CASCADE, related_name="avisos")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.FALHOU)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+        verbose_name = "aviso por email"
+        verbose_name_plural = "avisos por email"
+        constraints = [
+            models.UniqueConstraint(fields=["senha", "tipo"], name="um_aviso_por_senha_e_tipo"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} · {self.senha} · {self.get_estado_display()}"
