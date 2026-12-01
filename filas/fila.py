@@ -18,11 +18,22 @@ def _funcionario(utilizador):
 
 @transaction.atomic
 def emitir_senha(servico, prioridade=Senha.Prioridade.NORMAL, utilizador=None, confirmada=True):
-    """Emite a próxima senha do dia (a numeração recomeça em 1 todos os dias)."""
-    Servico.objects.select_for_update().get(pk=servico.pk)  # evita números repetidos
+    """Emite a próxima senha do dia (a numeração recomeça em 1 todos os dias).
+
+    As normais têm a sequência do seu serviço (B001, B002...). As prioritárias têm uma só sequência
+    por dia para todos os serviços (P001, P002...), para o código não se repetir entre serviços.
+    """
     hoje = timezone.localdate()
-    letra = "P" if prioridade != Senha.Prioridade.NORMAL else servico.sigla
-    ultimo = Senha.objects.filter(servico=servico, dia=hoje, letra=letra).aggregate(m=Max("numero"))["m"] or 0
+    if prioridade != Senha.Prioridade.NORMAL:
+        letra = "P"
+        # Bloqueia todos os serviços, sempre pela mesma ordem (assim dois pedidos não ficam bloqueados um ao outro).
+        list(Servico.objects.select_for_update().order_by("pk"))
+        anteriores = Senha.objects.filter(dia=hoje, letra=letra)
+    else:
+        letra = servico.sigla
+        Servico.objects.select_for_update().get(pk=servico.pk)  # evita números repetidos
+        anteriores = Senha.objects.filter(servico=servico, dia=hoje, letra=letra)
+    ultimo = anteriores.aggregate(m=Max("numero"))["m"] or 0
     senha = Senha.objects.create(
         servico=servico, dia=hoje, letra=letra, numero=ultimo + 1, prioridade=prioridade,
         prioridade_confirmada=confirmada,
