@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="{% static 'css/crud.css' %}">
   <link rel="stylesheet" href="{% static 'css/animacoes.css' %}?v=14">
   <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/menu-movel.css' %}?v=1">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   <link rel="manifest" href="{% url 'manifest' %}">
   <meta name="theme-color" content="#0a0a0a">
@@ -27,9 +28,13 @@
 </head>
 <body data-nome="{{ user.get_full_name|default:user.username }}" class="min-h-screen bg-bg font-sans text-ink antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <canvas id="fundo-fila" class="fundo-fila" aria-hidden="true"></canvas>
+  <div class="menu-fundo" data-menu-fechar aria-hidden="true"></div>
   <div class="flex min-h-screen">
 
-    <aside class="vt-lateral sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+    <aside id="menu-lateral" class="vt-lateral sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+      <button type="button" class="menu-fechar" data-menu-fechar aria-label="Fechar menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <a href="{% url 'inicio' %}" class="flex items-center gap-3 px-2">
         {% include "components/logo.html" with tamanho="36" %}
         <span class="leading-tight">
@@ -94,10 +99,15 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="vt-cabecalho sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
-        <a href="{% url 'inicio' %}" class="flex items-center gap-2.5">
-          {% include "components/logo.html" with tamanho="32" %}
-          <span class="text-sm font-bold">Filas</span>
-        </a>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="menu-botao grid size-9 place-items-center rounded-xl border border-line text-muted" data-menu-abrir aria-label="Abrir menu" aria-controls="menu-lateral" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <a href="{% url 'inicio' %}" class="flex items-center gap-2.5">
+            {% include "components/logo.html" with tamanho="32" %}
+            <span class="text-sm font-bold">Filas</span>
+          </a>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" data-tema class="grid size-9 place-items-center rounded-xl border border-line text-muted" aria-label="Alternar tema">
             <span class="dark:hidden">{% include "components/icon.html" with nome="lua" classe="size-[18px]" %}</span>
@@ -126,6 +136,23 @@
       var escuro = document.documentElement.classList.toggle("dark");
       try { localStorage.setItem("tema", escuro ? "dark" : "light"); } catch (err) {}
     });
+  </script>
+  <script>
+    (function () {
+      var corpo = document.body;
+      function definir(aberto) {
+        corpo.setAttribute("data-menu", aberto ? "aberto" : "");
+        var botao = document.querySelector("[data-menu-abrir]");
+        if (botao) botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+        if (aberto) window.dispatchEvent(new Event("resize"));
+      }
+      document.addEventListener("click", function (e) {
+        if (e.target.closest("[data-menu-abrir]")) { definir(true); return; }
+        if (e.target.closest("[data-menu-fechar]") || e.target.closest("#menu-lateral a")) definir(false);
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") definir(false); });
+      window.addEventListener("resize", function () { if (window.innerWidth >= 1024) definir(false); });
+    })();
   </script>
   <script src="{% static 'js/painel.js' %}" defer></script>
   <script src="{% static 'js/animacoes.js' %}?v=11" defer></script>

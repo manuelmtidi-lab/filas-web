@@ -1,0 +1,42 @@
+/* Menu em ecrãs pequenos. A barra lateral (aside#menu-lateral) deixa de estar escondida e passa a gaveta. */
+.menu-fundo, .menu-fechar { display: none; }
+
+@media (max-width: 1023.98px) {
+  aside.vt-lateral {
+    display: flex !important;
+    position: fixed !important;
+    top: 0; bottom: 0; left: 0;
+    z-index: 50;
+    width: min(18rem, 85vw) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .22s ease, visibility 0s linear .22s;
+  }
+  body[data-menu="aberto"] aside.vt-lateral {
+    transform: none;
+    visibility: visible;
+    transition: transform .22s ease, visibility 0s;
+  }
+  .menu-fechar {
+    display: grid;
+    position: absolute; top: .75rem; right: .75rem;
+    width: 2.25rem; height: 2.25rem; place-items: center;
+    border: 1px solid var(--c-line); border-radius: .75rem;
+    background: transparent; color: var(--c-muted); cursor: pointer;
+  }
+  .menu-fundo {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgb(0 0 0 / .55);
+    opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    display: block;
+  }
+  body[data-menu="aberto"] .menu-fundo { opacity: 1; pointer-events: auto; }
+  body[data-menu="aberto"] { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  aside.vt-lateral, .menu-fundo { transition: none !important; }
+}
