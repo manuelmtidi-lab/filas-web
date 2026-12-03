@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="{% static 'css/efeitos.css' %}">
   <link rel="stylesheet" href="{% static 'css/crud.css' %}">
   <link rel="stylesheet" href="{% static 'css/fundos.css' %}?v=2">
-  <link rel="stylesheet" href="{% static 'css/inicio.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/inicio.css' %}?v=2">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="manifest" href="{% url 'manifest' %}">
   <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
@@ -99,6 +99,17 @@
         <header>
           <h2>Da conta ao balcão</h2>
           <p>Quatro passos. Os três primeiros fazem-se no telemóvel ou no computador.</p>
+          {% if qr_svg %}
+          <div class="ini-qr">
+            <div class="ini-qr-codigo" role="img" aria-label="Código QR que abre a página de entrada no sistema">{{ qr_svg }}</div>
+            <div>
+              <p class="ini-qr-titulo">Entre pelo telemóvel</p>
+              <p class="ini-qr-texto">Aponte a câmara ao código para abrir a página de entrada.</p>
+              <p class="ini-qr-endereco">{{ qr_endereco }}</p>
+              {% if qr_aviso %}<p class="ini-qr-aviso">Este endereço só funciona neste computador. Defina o SITE_URL no .env com o IP da rede.</p>{% endif %}
+            </div>
+          </div>
+          {% endif %}
         </header>
         <ol class="ini-passos">
           <li class="ini-passo">

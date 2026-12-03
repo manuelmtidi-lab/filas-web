@@ -534,8 +534,28 @@ def utente_reenviar_confirmacao(request):
 
 
 # ---------- Página inicial pública (como usar o sistema e contactos) ----------
+def _qr_de_entrada(request):
+    """QR que abre a página de entrada. Usa o SITE_URL (rede local) se estiver definido."""
+    try:
+        import segno
+    except ImportError:  # a imagem Docker ainda não foi reconstruída com o segno
+        return None, ""
+    from django.utils.safestring import mark_safe
+
+    caminho = reverse("account_login")
+    endereco = (settings.SITE_URL.rstrip("/") + caminho) if settings.SITE_URL else request.build_absolute_uri(caminho)
+    svg = segno.make(endereco, error="m").svg_inline(
+        scale=1, border=2, dark="#000000", light="#ffffff", omitsize=True
+    )
+    return mark_safe(svg), endereco
+
+
 def pagina_inicial(request):
+    qr_svg, qr_endereco = _qr_de_entrada(request)
     return render(request, "pagina_inicial.html", {
+        "qr_svg": qr_svg,
+        "qr_endereco": qr_endereco,
+        "qr_aviso": bool(qr_svg) and settings.DEBUG and ("localhost" in qr_endereco or "127.0.0.1" in qr_endereco),
         "abertura": utentes.ABERTURA,
         "fecho": utentes.FECHO,
         "contacto_email": settings.CONTACTO_EMAIL,
