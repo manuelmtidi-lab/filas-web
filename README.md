@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="static/icons/icon-192.png" width="96" alt="Logótipo do Painel de renovações">
+<img src="static/icons/icon-192.png" width="96" alt="Logótipo do sistema de filas">
 
-# Painel de renovações
+# Sistema de Gestão de Filas e Atendimento
 
-**Nenhum contrato expira sem ninguém ver.**
+**Peça a senha, acompanhe a fila e seja chamado.**
 
-Domínios, hosting, SSL e licenças dos clientes num só painel, com alertas por email e a renovação registada num clique.
+Estudo de caso: emissão do Bilhete de Identidade numa Repartição de Identificação Civil e Criminal. Projecto da Prova de Aptidão Profissional (Informática de Gestão, ITCL, 2026/2027).
 
 ![Django](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
@@ -15,7 +15,7 @@ Domínios, hosting, SSL e licenças dos clientes num só painel, com alertas por
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8)
 
-[Funcionalidades](#funcionalidades) · [Capturas](#capturas) · [Instalação](#instalação) · [Comandos](#comandos-de-gestão) · [Limitações](#limitações)
+[Funcionalidades](#funcionalidades) · [Páginas](#páginas) · [Instalação](#instalação) · [Comandos](#comandos-de-gestão) · [Simulação](#simulação-antes-e-depois) · [Limitações](#limitações)
 
 </div>
 
@@ -23,62 +23,75 @@ Domínios, hosting, SSL e licenças dos clientes num só painel, com alertas por
 
 ## Porquê
 
-Numa empresa de desenvolvimento, cada cliente tem domínios, hosting e certificados com datas diferentes. Quando uma data passa sem ninguém dar por isso, o site do cliente cai e a empresa perde dinheiro e confiança. Este painel junta tudo num sítio, avisa antes de cada expiração e mostra quem já foi contactado.
+Nas repartições de identificação, o atendimento manual provoca filas longas, tempos de espera imprevisíveis e dificuldade em atender com prioridade idosos, grávidas e pessoas com deficiência. Este sistema organiza a fila com senhas digitais, chama os utentes num painel e usa os dados do atendimento para estimar o tempo de espera e prever os períodos de maior afluência.
 
-> Projecto de estágio (Tunganetu / Instituto Técnico Comercial de Luanda). **Todos os dados de exemplo são inventados.**
+> Os dados de demonstração e de simulação são inventados. Não se guardam nomes nem números de documentos nas senhas.
 
-## Ciclo de uma renovação
+## Ciclo de uma senha
 
 ```mermaid
 flowchart LR
-    A[Alerta por email<br/>60 · 30 · 7 dias] --> B[Por contactar]
-    B --> C[Cliente contactado<br/>WhatsApp]
-    C --> D[Proforma enviada<br/>PDF]
-    D --> E[Pago]
-    E --> F[Renovação registada<br/>nova data pelo ciclo]
-    F -.recomeça.-> A
+    A[Emitir senha<br/>conta ou terminal] --> B[Em espera]
+    B --> C[Chamada<br/>painel, voz e email]
+    C --> D[Em atendimento]
+    D --> E[Concluída]
+    C -.não aparece.-> F[Ausente]
 ```
-
-## Capturas
-
-![Painel](docs/img/painel.png)
-
-| Serviços | Calendário |
-|---|---|
-| ![Serviços](docs/img/servicos.png) | ![Calendário](docs/img/calendario.png) |
 
 ## Funcionalidades
 
-**Controlo**
-- Clientes, projectos e serviços, com pesquisa, filtros, paginação e exportação para CSV
-- Painel com atrasados, 7 e 30 dias, receita prevista, margem e gráfico de 12 meses
-- Calendário das expirações
+**Fila e atendimento**
+- Senhas digitais (B001 para as normais, P001 para as prioritárias), com numeração diária
+- Ordem de chegada com **prioridade e alternância** (parâmetro `alternancia`: depois de N prioritárias seguidas, chama-se uma normal)
+- Chamada justa entre serviços: primeiro a senha que espera há mais tempo
+- Terminal do balcão: chamar, repetir, marcar ausente, iniciar e concluir
+- Estimativa do tempo de espera por **média móvel** dos últimos atendimentos
 
-**Renovação**
-- Registo individual ou **em lote**, com a nova data calculada pelo ciclo (mensal a bienal)
-- Estados de tratamento e notas por serviço
-- Botão **Avisar por WhatsApp** com a mensagem já escrita
-- **Proforma em PDF** (nunca mostra custo nem margem)
-- Custo opcional em dólares, com câmbio actualizado por comando
+**Utentes**
+- Conta própria, com documento de identificação à escolha (certidão, cédula, BI, passaporte ou outro)
+- Confirmação do email por link assinado
+- Pedido de senha à distância (horário de atendimento, uma senha activa, no máximo duas por dia)
+- Avisos por email: senha emitida, faltam poucas pessoas e chamada
+- Pedido de prioridade, validado por um funcionário no balcão (365 dias; 270 no caso de gravidez)
 
-**Automação**
-- Alertas por email aos 60, 30 e 7 dias, sem repetir no mesmo ciclo
-- Resumo semanal ao Administrador e ao Gestor
-- Verificação do certificado SSL real
+**Terminal da sala de espera**
+- Emissão de senha sem conta, com limite de pedidos por endereço IP (parâmetro `limite_terminal`)
+- A prioridade escolhida no terminal fica "por confirmar" e o funcionário confirma-a no balcão
 
-**Segurança**
-- Login por email ou Google, **sem registo aberto**: só entra quem um administrador já criou
-- Três perfis com permissões diferentes
+**Painel de chamada**
+- Ecrã para a sala, com actualização automática, sinal sonoro e voz em português (precisa de um toque no ecrã para activar o som)
+
+**Supervisão**
+- Indicadores e gráficos (afluência, tempos de espera, prioritários contra normais)
+- Relatório de prioridade em PDF e CSV, sem nomes nem números de documentos
+- Modo fora de horário, ligado só pelo Administrador, com registo da mudança
 - Histórico de actividade (quem fez o quê e quando)
-- PWA instalável, que nunca guarda páginas com dados de clientes em cache
 
 ## Perfis
 
 | Perfil | Pode |
 |---|---|
-| **Administrador** | Tudo, incluindo apagar e ver a Actividade |
-| **Gestor comercial** | Criar e editar, renovar, exportar, proforma, WhatsApp |
-| **Técnico** | Só ver os serviços dos projectos que lhe estão atribuídos |
+| **Administrador** | Tudo, incluindo o modo fora de horário e o `/admin/` |
+| **Supervisor** | Indicadores, relatórios e atendimento |
+| **Funcionário** | Atender no balcão e validar pedidos de prioridade |
+| **Utente** | Conta própria: pedir senha, acompanhar a fila e pedir prioridade |
+
+Os três primeiros perfis são grupos do Django, criados por migração. Os utentes têm conta própria, fora destes grupos.
+
+## Páginas
+
+| Endereço | Quem usa | Para quê |
+|---|---|---|
+| `/` | Todos | Página inicial (sem sessão) ou painel principal (com sessão) |
+| `/ajuda/` | Todos | Como usar o sistema e contactos |
+| `/utente/registo/` | Utente | Criar conta |
+| `/utente/` | Utente | Pedir senha, acompanhar e pedir prioridade |
+| `/emitir/` | Terminal da sala | Tirar senha sem conta |
+| `/painel/` | Ecrã da sala | Painel de chamada |
+| `/balcoes/` e `/balcao/<n>/` | Funcionário | Terminal do balcão |
+| `/prioridades/` | Funcionário | Validar pedidos de prioridade |
+| `/supervisor/` | Supervisor | Indicadores e gráficos |
+| `/supervisor/prioridade/` | Supervisor | Relatório de prioridade (PDF e CSV) |
 
 ## Stack
 
@@ -88,41 +101,76 @@ Django 6.1 · PostgreSQL 17 · django-allauth · HTMX · Tailwind 4 · Chart.js 
 
 Precisas de [Docker](https://docs.docker.com/engine/install/) com Compose.
 
-```bash
-git clone https://github.com/manuelmtidi-lab/renovacoes-web.git
-cd renovacoes-web
-cp .env.example .env                                          # 1. preenche os valores
-docker compose up -d                                          # 2. arranca db, web e tailwind
-docker compose exec web python manage.py migrate              # 3. cria as tabelas
-docker compose exec web python manage.py createsuperuser      # 4. o teu utilizador
-docker compose exec web python manage.py dados_demo           # 5. (opcional) dados inventados
-```
+    git clone https://github.com/manuelmtidi-lab/filas-web.git
+    cd filas-web
+    cp .env.example .env                                          # 1. preenche os valores
+    docker compose up -d                                          # 2. arranca db, web e tailwind
+    docker compose exec web python manage.py migrate              # 3. cria as tabelas e os perfis
+    docker compose exec web python manage.py preparar_base        # 4. serviço, balcões e parâmetros
+    docker compose exec web python manage.py createsuperuser      # 5. o teu utilizador
 
-Abre **http://localhost:8000**. Usa sempre `localhost` e não `127.0.0.1`, por causa do login Google.
+Abre **http://localhost:8001**.
 
-> ⚠️ Nunca uses `docker compose down -v`: apaga a base de dados.
+> Nunca uses `docker compose down -v`: apaga a base de dados.
 
-Testes: `docker compose exec web python manage.py test servicos`
+Testes:
+
+    docker compose exec web python manage.py test filas
+
+### Mostrar noutro aparelho da rede local
+
+1. Descobre o IP do computador: `ip -4 addr show | grep "inet "`
+2. No `.env`, acrescenta o IP a `ALLOWED_HOSTS` e define `SITE_URL`, por exemplo `SITE_URL=http://192.168.1.158:8001` (os links dos emails passam a funcionar no telemóvel)
+3. `docker compose up -d --force-recreate web`
+
+### Variáveis do `.env` mais importantes
+
+| Variável | Para quê |
+|---|---|
+| `SECRET_KEY` | Chave do Django |
+| `BI_HMAC_KEY` | Chave dos documentos cifrados. Define-a uma vez e **não a mudes** |
+| `ALLOWED_HOSTS` | Endereços permitidos, separados por vírgulas |
+| `SITE_URL` | Endereço usado nos links dos emails |
+| `CONTACTO_EMAIL`, `CONTACTO_TELEFONE`, `CONTACTO_HORARIO` | Contactos na página inicial (se vazios, não aparecem) |
+| `EMAIL_BACKEND` e `EMAIL_*` | SMTP real. Por omissão, os emails saem para a consola |
+| `SEGURANCA_HTTPS` | Ligar só atrás de HTTPS, e confirmar com `python manage.py check --deploy` |
 
 ## Comandos de gestão
 
-| Comando | O que faz | Frequência |
-|---|---|---|
-| `enviar_alertas` | Alertas de expiração (`--simular` mostra sem enviar) | Diária |
-| `resumo_semanal` | Resumo ao Administrador e Gestor (`--simular`) | Segunda de manhã |
-| `actualizar_cambio` | Actualiza USD/Kz e recalcula custos (`--manual 920`) | Semanal |
-| `verificar_ssl` | Compara o certificado real com a data registada (`--aplicar`) | Semanal |
+| Comando | O que faz |
+|---|---|
+| `preparar_base` | Cria o serviço, os balcões e os parâmetros iniciais (pode correr-se várias vezes) |
+| `criar_contas` | Cria uma conta para cada perfil (Administrador, Supervisor, Funcionário) |
+| `simular` | Gera dias de atendimento antes e depois e imprime o relatório (`--so-relatorio`, `--limpar`) |
 
 Corre-se com `docker compose exec web python manage.py <comando>`.
 
-## Limitações
+## Simulação antes e depois
 
-- Os emails saem para a consola até configurares SMTP no `.env`.
-- O câmbio vem de uma fonte pública de mercado, não do BNA.
-- `verificar_ssl` lê o certificado instalado no servidor, que pode não ser o contratado. Não verifica expiração de domínios.
-- A Actividade não regista o que se faz no Django Admin nem pelos comandos.
-- Falta a configuração de produção (Gunicorn, Nginx, HTTPS). Está planeada.
+O comando `simular` cria dois serviços de simulação (A, processo manual com uma fila por posto, e D, com o sistema) e compara os tempos médios de espera. Imprime se as três hipóteses do trabalho se confirmam em ambiente de teste:
+
+- **H1**: a espera média diminui pelo menos 30%
+- **H2**: os prioritários esperam menos do que os restantes
+- **H3**: a média móvel estima a espera com erro até 15 minutos
+
+Os resultados dependem dos pressupostos do modelo (utentes por dia, número de postos, duração do atendimento). Valem para a simulação, não para uma repartição real.
 
 ## Privacidade
 
-Guarda-se apenas o contacto dos clientes (Lei n.º 22/11, Protecção de Dados Pessoais, Angola). Não se guardam palavras-passe de painéis de hosting ou de registadores. Nunca faças commit do `.env` nem de dados reais.
+- A senha não guarda nome nem número de documento
+- O número do documento do utente é guardado só como HMAC (cifra irreversível) e serve para conferir a identidade
+- A prioridade guarda apenas a categoria, quem a validou e a validade; o documento nunca é guardado
+- Os avisos por email só levam o código da senha, o serviço e o balcão
+- Para demonstrações, usa só dados inventados (Lei n.º 22/11, Protecção de Dados Pessoais, Angola)
+
+## Limitações
+
+- Protótipo: corre com `runserver`. Uma utilização real pede Gunicorn, HTTPS e cópias de segurança agendadas
+- Os emails saem para a consola até configurares SMTP no `.env`
+- O número do documento é conferido contra o guardado, mas o sistema não verifica se o documento é autêntico: isso depende do funcionário
+- Os avisos "faltam N pessoas" são uma aproximação (não consideram a alternância)
+- A voz do painel depende do aparelho ter uma voz em português instalada
+
+## Autores
+
+Turma CTI, Curso de Informática de Gestão, Instituto Técnico Comercial de Luanda, sob a orientação do Professor Eugénio Monteiro.
