@@ -155,6 +155,20 @@ O comando `simular` cria dois serviços de simulação (A, processo manual com u
 
 Os resultados dependem dos pressupostos do modelo (utentes por dia, número de postos, duração do atendimento). Valem para a simulação, não para uma repartição real.
 
+## Cópias de segurança
+
+A base de dados tem uma cópia diária (RNF07). Os scripts correm no computador, fora dos contentores, e guardam em `backups/` (pasta fora do Git, porque contém dados pessoais):
+
+    scripts/backup.sh                       # cria uma cópia comprimida e apaga as com mais de 14 dias
+    scripts/verificar_backup.sh             # prova que a cópia mais recente se restaura (numa base temporária)
+    scripts/restaurar.sh backups/<ficheiro> # substitui os dados actuais (guarda antes uma cópia do estado actual)
+
+Agendar todos os dias às 15:30, depois do fecho:
+
+    ( crontab -l 2>/dev/null | grep -v 'scripts/backup.sh'; echo "30 15 * * * $PWD/scripts/backup.sh >> $PWD/backups/backup.log 2>&1" ) | crontab -
+
+A cópia só corre se o computador estiver ligado a essa hora. Numa repartição real, o agendamento deve estar num servidor sempre ligado, com a cópia guardada também noutro local e cifrada.
+
 ## Privacidade
 
 - A senha não guarda nome nem número de documento

@@ -8,3 +8,4 @@ node_modules/
 static/css/tailwind.css
 .backup-design/
 .backup-animacoes/
+backups/
